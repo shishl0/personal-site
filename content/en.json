@@ -4,7 +4,7 @@
     "langName": "English",
     "siteName": "Kanat Bizhan",
     "siteTagline": "Personal website · KBTU, Almaty",
-    "aiNote": "This website was built with an AI coding assistant ([[FACT: name of the AI tool and model used]]). The owner decided what is published, and every fact about the person comes from the owner."
+    "aiNote": "This website was built with an AI coding assistant (Claude Code by Anthropic, model Claude Sonnet 5.5). The owner decided what is published, and every fact about the person comes from the owner."
   },
   "ui": {
     "skipLink": "Skip to content",
@@ -16,10 +16,7 @@
     "next": "Next page",
     "chooseLanguage": "Choose a language",
     "privacyLink": "Privacy",
-    "copyright": "© 2026 Kanat Bizhan",
-    "copyButton": "Copy address",
-    "copied": "Address copied.",
-    "copyFailed": "Could not copy the address. Select the text and copy it yourself."
+    "copyright": "© 2026 Kanat Bizhan"
   },
   "nav": {
     "home": "Home",
@@ -35,26 +32,26 @@
       "title": "Kanat Bizhan — personal website, KBTU",
       "description": "Personal website of Kanat Bizhan: studies at KBTU in Almaty, subjects, interests, projects, plans and contact details.",
       "h1": "I am Kanat Bizhan, and I study at KBTU",
-      "lead": "[[FACT: one-sentence introduction written by the owner]]",
+      "lead": "I study Information Systems at KBTU in Almaty, work with 1C and am interested in ethical hacking.",
       "about": "This site is about my education, subjects, interests, projects and plans. It is available in Kazakh, Russian and English.",
       "routeHeading": "My route",
-      "routeNote": "One path in four stages: school, KBTU, now and next.",
+      "routeNote": "One path in four stages: 2024, 2024–2026, now and next.",
       "route": [
         {
-          "label": "School",
-          "text": "[[FACT: one or two sentences about the previous high school, name only, no city and no teachers]]"
+          "label": "2024",
+          "text": "Entered KBTU to study Information Systems."
         },
         {
-          "label": "KBTU",
-          "text": "[[FACT: one or two sentences about the studies at KBTU: major and year]]"
+          "label": "2024–2026",
+          "text": "Four semesters of programming, algorithms, databases, networks, security and web development (see Subjects)."
         },
         {
           "label": "Now",
-          "text": "[[FACT: what the owner is doing now, one or two sentences]]"
+          "text": "Taking the Software Engineering course, working with 1C and following my interest in ethical hacking."
         },
         {
           "label": "Next",
-          "text": "[[FACT: the next planned step, one or two sentences]]"
+          "text": "Building software products of my own and bringing them to market."
         }
       ],
       "startLinks": {
@@ -64,9 +61,9 @@
     },
     "education": {
       "title": "Education — Kanat Bizhan",
-      "description": "Where Kanat Bizhan studies: KBTU in Almaty, the major, the year of study and the previous high school.",
+      "description": "Where Kanat Bizhan studies: KBTU in Almaty, the major and the year of enrolment.",
       "h1": "Education",
-      "lead": "I study at the Kazakh-British Technical University (KBTU) in Almaty. This page gives my major, my year of study and my previous school.",
+      "lead": "I study at the Kazakh-British Technical University (KBTU) in Almaty. This page gives my major and the year I enrolled. Details about my school are not published.",
       "factsHeading": "At a glance",
       "facts": [
         {
@@ -75,28 +72,64 @@
         },
         {
           "term": "Major",
-          "detail": "[[FACT: major (study programme) at KBTU]]"
+          "detail": "Information Systems"
         },
         {
-          "term": "Year of study",
-          "detail": "[[FACT: current year of study at KBTU]]"
+          "term": "Enrolled",
+          "detail": "2024"
         },
         {
           "term": "Previous high school",
-          "detail": "[[FACT: name of the previous high school, name only, no city and no teachers]]"
+          "detail": "Not published — my own decision."
         }
       ]
     },
     "subjects": {
       "title": "Subjects — Kanat Bizhan",
-      "description": "Completed subjects, with one sentence on what each course really covered. Grades are not published.",
+      "description": "Completed subjects, with one sentence on what each subject is about. Grades are not published.",
       "h1": "Subjects",
-      "lead": "This page lists completed subjects, each with one sentence about what the course really covered. Grades are not published on this site.",
+      "lead": "This page lists subjects I have completed, each with one sentence about what the subject is about. Grades are not published on this site.",
       "listHeading": "Completed subjects",
       "items": [
         {
-          "name": "[[FACT: name of a completed subject]]",
-          "text": "[[FACT: one sentence on what this subject really covered]]"
+          "name": "Programming Principles I",
+          "text": "A first course in programming: variables, decisions, loops, functions and working with simple data."
+        },
+        {
+          "name": "Programming Principles II",
+          "text": "A second programming course that builds on the first: structuring longer programs and handling more complex data."
+        },
+        {
+          "name": "Discrete Structures",
+          "text": "Mathematical foundations of computer science: logic, sets, relations, graphs and counting."
+        },
+        {
+          "name": "Algorithms and Data Structures",
+          "text": "How to organise data in memory and compare algorithms by how their running time grows."
+        },
+        {
+          "name": "Object-Oriented Programming",
+          "text": "Designing programs from classes and objects, with inheritance, interfaces and encapsulation."
+        },
+        {
+          "name": "Databases",
+          "text": "Storing and querying structured data with the relational model and SQL."
+        },
+        {
+          "name": "Computer Systems Architecture",
+          "text": "How a computer is built and how programs run on it: processor, memory and input/output."
+        },
+        {
+          "name": "IT Infrastructure and Computer Networks",
+          "text": "Networks and the infrastructure behind IT services: addressing, protocols and basic network setup."
+        },
+        {
+          "name": "Operating Systems Security",
+          "text": "How operating systems protect users and processes, and how that protection can fail."
+        },
+        {
+          "name": "Web Development",
+          "text": "Building websites and web applications."
         }
       ]
     },
@@ -105,28 +138,30 @@
       "description": "Hobbies, achievements and extracurricular activities of Kanat Bizhan.",
       "h1": "Interests and achievements",
       "lead": "Here are my hobbies, achievements and activities outside the classroom.",
-      "hobbiesHeading": "Hobbies",
+      "hobbiesHeading": "Hobbies and interests",
       "hobbies": [
         {
-          "name": "[[FACT: name of a hobby]]",
-          "text": "[[FACT: one sentence about this hobby]]"
+          "name": "Ethical hacking",
+          "text": "Finding weaknesses in systems, with the owner's permission, so that they can be fixed."
+        },
+        {
+          "name": "Building products",
+          "text": "Turning an idea into software that other people actually use."
         }
       ],
       "achievementsHeading": "Achievements",
-      "achievements": [
-        {
-          "name": "[[FACT: title of an achievement]]",
-          "year": "[[FACT: year of the achievement]]",
-          "text": "[[FACT: one sentence about the achievement]]"
-        }
-      ],
       "activitiesHeading": "Activities outside the classroom",
       "activities": [
         {
-          "name": "[[FACT: name of an extracurricular activity]]",
-          "text": "[[FACT: one sentence about the activity]]"
+          "name": "Work with 1C",
+          "text": "I work with 1C, a platform for business automation."
+        },
+        {
+          "name": "Public coursework on GitHub",
+          "text": "Some of my course projects are public on GitHub (see Projects)."
         }
-      ]
+      ],
+      "achievementsNone": "I have no awards or competition results to list yet. Instead of titles I show projects (see Projects)."
     },
     "projects": {
       "title": "Projects — Kanat Bizhan",
@@ -136,9 +171,16 @@
       "listHeading": "Projects and evidence of skills",
       "items": [
         {
-          "name": "[[FACT: project name]]",
-          "text": "[[FACT: one sentence about the project]]",
-          "public": false
+          "name": "Smart Campus Room Availability Checker",
+          "text": "A small web tool from the Software Engineering course: enter a start time and a duration and it says whether a campus room can be booked, and why not when it cannot. It has automated tests and was built with an AI coding assistant, as the course asked.",
+          "public": true,
+          "url": "https://github.com/shishl0/smart-campus-checker"
+        },
+        {
+          "name": "This website",
+          "text": "The site you are reading: static pages in Kazakh, Russian and English with no cookies and no JavaScript. It was built with an AI coding assistant as a Software Engineering assignment; the repository holds the requirements, tests and review notes.",
+          "public": true,
+          "url": "https://github.com/shishl0/personal-site"
         }
       ]
     },
@@ -151,35 +193,49 @@
       "studyHeading": "Study plans",
       "studyPlans": [
         {
-          "name": "[[FACT: short title of a study plan]]",
-          "text": "[[FACT: one sentence describing this study plan]]"
+          "name": "Finish the degree",
+          "text": "Complete the Information Systems degree at KBTU."
+        },
+        {
+          "name": "Security",
+          "text": "Learn more about security and ethical hacking, always with the permission of the system's owner."
         }
       ],
       "careerHeading": "Career plans",
       "careerPlans": [
         {
-          "name": "[[FACT: short title of a career plan]]",
-          "text": "[[FACT: one sentence describing this career plan]]"
+          "name": "My own products",
+          "text": "Build software products of my own, bring them to market for everyone who can use them, and become financially successful with them."
         }
       ]
     },
     "contact": {
       "title": "Contact — Kanat Bizhan",
-      "description": "How to contact Kanat Bizhan by e-mail, and what this website does and does not publish.",
+      "description": "How to find Kanat Bizhan on GitHub, and what this website does and does not publish.",
       "h1": "Contact",
-      "lead": "The best way to reach me is e-mail. I do not publish a phone number or a home address."
+      "lead": "GitHub is my only public contact. I do not publish an e-mail address, a phone number or a home address."
     }
   },
   "contact": {
-    "emailHeading": "E-mail",
-    "emailUser": "[[FACT: part of the contact e-mail address before the at sign]]",
-    "emailDomain": "[[FACT: domain of the contact e-mail address, after the at sign]]",
-    "noScriptNote": "JavaScript is off: to get the address, replace “(at)” with the at sign.",
+    "linksHeading": "Where to find me",
+    "links": [
+      {
+        "label": "GitHub profile",
+        "url": "https://github.com/shishl0",
+        "note": "My public profile and repositories (user name shishl0)."
+      },
+      {
+        "label": "Issues of this site's repository",
+        "url": "https://github.com/shishl0/personal-site/issues",
+        "note": "Write here if you want to tell me something about this site. A GitHub account is needed and the message is public."
+      }
+    ],
     "privacyHeading": "Privacy",
     "privacy": [
-      "This site sets no cookies, stores nothing in your browser, has no analytics and loads nothing from other websites.",
-      "It publishes only what the owner chose to publish: no phone number, address, student number, grades or documents.",
-      "If you write to the contact address, the message stays with the owner and is deleted when it is no longer needed."
+      "The pages of this site set no cookies, store nothing in your browser, have no analytics and load nothing from other websites.",
+      "The free hosting provider may keep technical logs (your IP address, the time and the page) and may show its own security-check page; the owner does not control this.",
+      "The site publishes only what the owner chose to publish: no phone number, address, student number, grades or documents.",
+      "If you write on GitHub, your message is public and is handled under GitHub's rules."
     ]
   },
   "notFound": {
