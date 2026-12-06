@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Tool, model | Claude Code 2.1.236, a fresh Claude Sonnet 5.5 sub-agent working only in a scratch copy of the project (`debugcopy`); it was told not to touch the original, not to use the network, and not to weaken, skip or delete a test |
+| Tool, model | Claude Code 2.1.335, a fresh Claude Sonnet 5.5 sub-agent working only in a scratch copy of the project (`debugcopy`); it was told not to touch the original, not to use the network, and not to weaken, skip or delete a test |
 | Prompt | `docs/ai/raw/05_prompt.txt`, sent 6 Dec 2026, 15:43 (+05) (`05_prompt_sent_at.txt`). It contained the two failure messages copied from the JSON report of exchange 04 and the project rules (no private-looking strings anywhere, `owner_confirmation.json` only by the owner, raw AI records changed only to remove private-looking strings and then with an editor note) |
 | Answer | `docs/ai/raw/05_response.txt`, the agent's report. Two edits by me, both described in the editor note at the end of the file: the sample grade-point value and the sample street name that the agent quoted (ten times in all) were replaced by `GPA: <number>` and `ул. <name>` |
 | Input | the failing run of exchange 04, `README.md`, `AGENTS.md` |

@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Tool, model | Claude Code 2.1.236, a fresh Claude Sonnet 5.5 sub-agent with no memory of the drafting session (read-only task, no network) |
+| Tool, model | Claude Code 2.1.335, a fresh Claude Sonnet 5.5 sub-agent with no memory of the drafting session (read-only task, no network) |
 | Sent | 6 Dec 2026, 14:40 (+05) — prompt in `docs/ai/raw/01_prompt.txt` (send time in `01_prompt_sent_at.txt`) |
 | Answer | `docs/ai/raw/01_response.txt`, complete. One edit: the private identifier that the reviewer quoted in R1 was replaced by "[ID REDACTED]" and the file ends with an editor note saying so |
 | Purpose | T1/T2: find gaps, contradictions and untestable criteria in `docs/01` (v1.0, tag `requirements-v1.0`) and `docs/02` before any code is written |

@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Tool, model | Claude Code 2.1.236, a fresh Claude Sonnet 5.5 sub-agent. It worked in a scratch copy of the project and was told not to edit anything (a review, not a fix) |
+| Tool, model | Claude Code 2.1.335, a fresh Claude Sonnet 5.5 sub-agent. It worked in a scratch copy of the project and was told not to edit anything (a review, not a fix) |
 | Prompt | `docs/ai/raw/06_prompt.txt`. First start 6 Dec 2026 15:46 (+05); that run was stopped by me before it finished because my usage limit was reached, and no result was used. The same text was sent again the same evening (`06_prompt_sent_at.txt`). |
 | Answer | `docs/ai/raw/06_response.txt` — the agent's report, byte for byte, apart from the editor note at the end (six made-up probe strings from finding F9 were replaced by descriptions, so that the repository's own privacy scan passes) |
-| Cost | 57 tool calls, about 12 minutes of agent time |
+| Cost | 58 tool calls (including the final hand-back), 12 minutes of agent time (18:21 – 18:33 +05, from the agent's log) |
 
 The reviewer was told what the project forbids on purpose (JavaScript, forms, analytics, e-mail address, new dependencies) and to give evidence for each finding. All 15 findings were then checked by me against the files or by running the command, before anything was changed.
 

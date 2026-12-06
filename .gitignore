@@ -9,3 +9,5 @@ coverage/
 # secrets and local deployment settings are never committed
 deploy.local.*
 .claude/
+# temporary files of tools/build_pdfs.cjs
+docs/_*_build.md

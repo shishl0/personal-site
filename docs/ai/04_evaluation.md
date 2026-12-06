@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Tool, model | Claude Code 2.1.236, a fresh Claude Sonnet 5.5 sub-agent allowed to create `tests/`, `scripts/privacy_scan.mjs`, `scripts/confirm_content.mjs`, `vitest.config.mjs` and the `scripts` part of `package.json`; forbidden to change `content/`, `src/`, `docs/`, `scripts/build.mjs` |
+| Tool, model | Claude Code 2.1.335, a fresh Claude Sonnet 5.5 sub-agent allowed to create `tests/`, `scripts/privacy_scan.mjs`, `scripts/confirm_content.mjs`, `vitest.config.mjs` and the `scripts` part of `package.json`; forbidden to change `content/`, `src/`, `docs/`, `scripts/build.mjs` |
 | Prompt | `docs/ai/raw/04_prompt.txt`, sent 6 Dec 2026, 15:01 (+05) |
 | Answer | `docs/ai/raw/04_response.txt` (the agent's report, byte for byte, apart from the editor note at its end: two private-looking example strings were removed, see below) |
 | Input | `docs/04_test_plan.md` (written before any test existed), `docs/01_requirements.md` v1.1 |

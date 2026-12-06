@@ -2,11 +2,11 @@
 
 | Field | Value |
 |---|---|
-| Tool, model | Claude Code 2.1.236, a fresh Claude Sonnet 5.5 sub-agent, working only in a scratch copy of the repository (`gen1`) |
+| Tool, model | Claude Code 2.1.335, a fresh Claude Sonnet 5.5 sub-agent, working only in a scratch copy of the repository (`gen1`) |
 | Prompt | `docs/ai/raw/02_prompt.txt` (same text, formatted, in `docs/ai/prompt_04_first_version.md`) — written **before** the owner's facts were known, so the agent was told to invent nothing |
 | Answer | `docs/ai/raw/02_response.txt`, the agent's own report, byte for byte |
 | First usable output | git tag `first-ai-output` (commit `2c59966`, "unedited"); SHA-256 of every generated file in `docs/ai/raw/02_first_output_sha256.txt` |
-| Date | 6 Dec 2026, about 14:40 – 14:56 (+05) |
+| Date | 6 Dec 2026, 14:37 – 14:55 (+05), 43 tool calls (times from the agent's own log) |
 
 ## What the agent claimed, and what I checked myself
 

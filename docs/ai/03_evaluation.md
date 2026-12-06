@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Tool, model | Claude Code 2.1.236, a fresh Claude Sonnet 5.5 sub-agent with no memory of the drafting run (read-only task) |
+| Tool, model | Claude Code 2.1.335, a fresh Claude Sonnet 5.5 sub-agent with no memory of the drafting run (read-only task) |
 | Sent | 6 Dec 2026, 15:00 (+05) — `docs/ai/raw/03_prompt.txt` |
 | Answer saved | 6 Dec 2026, 15:06 — `docs/ai/raw/03_response.txt`, byte-for-byte from the agent's own report |
 | Purpose | T5: the Kazakh and Russian texts were drafted by an AI; a second pass looks for meaning errors, invented facts, grammar and terminology before the owner reads them |
