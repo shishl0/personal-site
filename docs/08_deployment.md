@@ -45,6 +45,12 @@ Everything below was run against https://bizhans.infinityfreeapp.com after the u
 | `desktop-kk-education.png`, `desktop-ru-subjects.png`, `desktop-en-projects.png` | `phone-kk-education.png`, `phone-ru-subjects.png`, `phone-en-projects.png`, `phone-kk-menu-open.png` (menu opened) |
 | `desktop-kk-contact.png`, `desktop-not-found.png` (status 404) | `phone-kk-contact.png`, `phone-not-found.png` (status 404) |
 
+Two contact sheets made from these pictures (scaled down, with the file name above each picture; the full-size originals are in `evidence/screenshots/`):
+
+![Desktop screenshots of the public site: language choice, Kazakh home, English projects, Kazakh education, Kazakh contact, 404 page](../evidence/screenshots/sheet-desktop.png)
+
+![Phone screenshots of the public site: language choice, Kazakh home, Kazakh menu opened, Russian subjects, English projects, 404 page](../evidence/screenshots/sheet-phone.png)
+
 16 page pictures answered 200, the two unknown addresses answered 404 with the site's own page, and the last picture is the opened phone menu. I looked at the Kazakh home page, the opened menu and the 404 page myself: the Kazakh letters (Ә, Қ, Ү, Ғ and others) are drawn by the site's fonts, the menu lists all seven links, the language selector is visible. That the fonts are used on every Kazakh page is asserted by the deployed test T-21, not by looking.
 
 ## 5. Hosting limitations seen
@@ -91,4 +97,4 @@ So the live site can be rebuilt from the tag alone, and the live site is the tag
 | the same detector over every file version of every commit, plus patterns for tokens, keys, passwords in URLs, the owner's e-mail address and e-mail addresses at gmail.com and kbtu.kz | 18 commits, 159 distinct file versions | 1 finding: the word `mailto` in `src/app.js` of the first version (commit `e575d3c`, file deleted later); the file contains no address |
 | commit identities | all commits | one identity, `Kanat Bizhan <…@users.noreply.github.com>` (GitHub's no-reply address) |
 
-The scan of the tree is repeated at the end of the launch (after this document and the evidence were added); its result is in the final commit message and in `04_Demo.txt`.
+Repeated at the end of the launch, after this document and the evidence were added: the tree scan (`dist/`, `content/`, `docs/`, `src/`, README, AGENTS, `package.json`, `evidence/live/`) read **99 files and found nothing**; the history scan after the final commit read **23 commits, 190 distinct file versions** and again found only the same `mailto` word in the first version of `src/app.js`. The screenshots are pictures of the public pages and were not scanned as text; they contain only what the pages show.
