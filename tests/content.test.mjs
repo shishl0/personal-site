@@ -3,7 +3,7 @@
 // Negative-path tests copy scripts/, src/, assets/ and content/ to a temporary folder and break ONE thing there;
 // the real content/ and dist/ are never modified.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { expectNone } from './helpers/assert.mjs';
@@ -718,7 +718,9 @@ describe('T-23 owner confirmation', () => {
     expect(checkConfirmation({ ...good, confirmedOn: 'yesterday' }, dir).join('\n')).toContain('confirmedOn');
     expect(checkConfirmation({ confirmedOn: '2026-12-06', by: 'owner' }, dir).join('\n')).toContain('files.kk');
 
-    // 4. the script itself: without --yes it writes nothing
+    // 4. the script itself: without --yes it writes nothing. The temporary copy contains the owner's real confirmation once it
+    //    exists, so it is removed first; otherwise "nothing was written" could not be observed (found 6 Dec, after the owner confirmed).
+    rmSync(join(dir, 'content', 'owner_confirmation.json'), { force: true });
     const dry = runNode(dir, ['scripts/confirm_content.mjs']);
     expect(dry.status, dry.output).toBe(0);
     expect(dry.output).toContain('Dry run');
