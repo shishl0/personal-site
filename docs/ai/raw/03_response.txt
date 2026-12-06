@@ -1,0 +1,197 @@
+Review of kk.json and ru.json against en.json and the ground truth. Read-only; the only commands run were a read-only Python check (key parity, length, mixed-script, "1С" codepoint) and file reads. The scripted checks are all clean. The three files have identical key sets. The longest meta description is 142 characters (kk home), so none is over 160. There are no accidental Latin/Cyrillic homoglyphs; the mixed-script hits are intended forms like "GitHub-та". "1С" is Cyrillic С in kk and ru and Latin C in en, which is correct. No gender or age markers were found (no first-person past-tense verbs in ru).
+
+FINDINGS, most severe first
+
+1. G1 | HIGH | en/kk/ru `pages.plans.careerPlans[0].text`
+ - en: "Build software products of my own, bring them to market for everyone who can use them, and become financially successful with them."
+ - kk: "Өз бағдарламалық өнімдерімді жасап, оларды пайдалана алатын әркімге ұсыну және соның арқасында қаржылай табысқа жету."
+ - ru: "Создавать собственные программные продукты, предлагать их всем, кому они пригодятся, и добиться с их помощью финансового успеха."
+ - Proposed en: "Build software products of my own and sell them."
+ - Proposed kk: "Өз бағдарламалық өнімдерімді жасап, оларды сату."
+ - Proposed ru: "Создавать собственные программные продукты и продавать их."
+ - Reason: the ground truth says "build and sell". "Financially successful" is an invented goal and an exaggeration, and it appears in all three languages.
+ - Related, low: `pages.home.route[3].text` ("нарыққа шығару" / "выводить их на рынок") is acceptable. Keep it consistent with the "sell" wording.
+
+2. G2 | HIGH | en `pages.education.facts[3].term`; also `pages.education.lead` in all three languages
+ - en: "Previous high school". kk and ru say only "Бұрынғы мектеп" and "Предыдущая школа", so en is more specific than the ground truth. The owner said "previous school", which could be a lyceum or college.
+ - Proposed en: "Previous school".
+ - Reason: en invents the school type, and the three languages disagree.
+ - The lead text also says only "my school" / "Мектебім" / "о школе", which could be read as the current school.
+ - Proposed kk lead sentence: "Бұрынғы мектебім туралы мәліметтер жарияланбайды."
+ - Proposed ru lead sentence: "Сведения о предыдущей школе не публикуются."
+ - Proposed en lead sentence: "Details about my previous school are not published."
+
+3. G3 | MEDIUM | en/kk/ru `pages.interests.hobbies[1]` ("Building products" / "Өнім жасау" / "Создание продуктов")
+ - The ground truth gives product building as a plan. The only stated interest is ethical hacking, and 1C is work. Listing product building as a hobby or interest is an extrapolation.
+ - Proposed: remove the entry, or let the owner confirm it. The same sentence already appears under plans.
+
+4. G4 | MEDIUM | en/kk/ru `pages.interests.activities[1]` ("Public coursework on GitHub" / "GitHub-тағы оқу жобалары" / "Учебные проекты на GitHub")
+ - Course projects sit under "Activities outside the classroom", which is contradictory. Coursework is inside the classroom, and it is already covered on Projects.
+ - Proposed: delete the item, or rename the heading (kk "Басқа қызмет", ru "Другая деятельность", en "Other activities").
+
+5. K1 | MEDIUM | kk `pages.interests.activitiesHeading`; also `pages.interests.description` and `pages.interests.lead`
+ - Current: "Оқудан тыс іс-шаралар" / "оқудан тыс іс-шаралары" / "оқудан тыс іс-шараларым".
+ - Proposed: "Оқудан тыс қызмет" / "оқудан тыс қызметі" / "оқудан тыс қызметім" (unverified).
+ - Reason: "іс-шара" means an organised event or measure. It does not fit "work with 1C", which is ongoing work. This is the verdict on your doubt: do not keep "іс-шаралар".
+
+6. K2 | MEDIUM | kk `pages.plans.studyHeading`
+ - Current: "Оқу жоспарлары". Proposed: "Оқуға қатысты жоспарлар".
+ - Reason: "оқу жоспары" is the fixed term for a curriculum (study plan), so the heading can be misread.
+
+7. K3 | MEDIUM | kk `pages.home.startLinks.education`
+ - Current: "Білімім туралы оқу". Proposed: "Білімім туралы толығырақ".
+ - Reason: "оқу" means both "reading" and "studying/education", so the label is ambiguous and reads like "studying about my education".
+
+8. K4 | MEDIUM | kk `pages.projects.items[0].text`
+ - Current: "…ол аудиторияны брондауға бола ма, болмаса — неге болмайтынын айтады."
+ - Proposed: "…ол аудиторияны брондауға бола ма, жоқ па, соны хабарлайды, ал болмайтын жағдайда себебін де көрсетеді."
+ - Reason: "болмаса" reads as "or"/"if not" and blurs the sentence. The rest of the text can stay.
+ - Same sentence in ru: see RU1.
+
+9. K5 | MEDIUM | kk `meta.aiNote`
+ - Current: "Не жариялайтынын сайттың иесі өзі шешті, адам туралы барлық мәліметті де иесінің өзі берді."
+ - Proposed: "Нені жариялауды сайттың иесі өзі шешті; иесі туралы барлық мәліметті де иесінің өзі берген."
+ - Reason: "Не жариялайтынын" is ungrammatical, since the object needs the accusative "Нені…". "адам туралы" is vague. The structure is also heavy.
+ - See K6 for the "бағдарламалау көмекшісі" part.
+
+10. K6 | MEDIUM | kk `meta.aiNote`, `pages.projects.items[0].text`, `pages.projects.items[1].text`
+ - Current: "жасанды интеллект негізіндегі бағдарламалау көмекшісі" (aiNote) versus "жасанды интеллект көмекшісінің көмегімен" (projects).
+ - Proposed (same term everywhere): "бағдарламалауға арналған жасанды интеллект көмекшісі". In the project texts use "…жасанды интеллект көмекшісін пайдаланып жасалған".
+ - Reason: two different terms for one thing, plus "көмекшісінің көмегімен" is repetitive. "бағдарламалау көмекшісі" on its own reads like a human programming helper. The short form "ЖИ-көмекші" is unverified.
+ - ru uses "ИИ-ассистент" consistently, though aiNote adds "для программирования" and projects omit it (see RU7).
+
+11. K7 | MEDIUM (unverified) | kk `pages.home.description`, `pages.interests.description`, `pages.projects.description`, `pages.plans.description`, `pages.contact.description`
+ - Current: "Kanat Bizhan-ның", "Kanat Bizhan-ды".
+ - Verdict: the vowel and consonant choice matches the reading "Бижан" (-ның, -ды), so it is correct by pronunciation. Whether Latin name plus hyphen plus suffix is accepted in Kazakh orthography is unverified.
+ - The safest fix, since the owner has not confirmed a Cyrillic name, is to avoid case endings on the name.
+ - Proposed home: "Жеке сайт — Kanat Bizhan: KBTU-дағы (Алматы) білімі, пәндері, қызығушылықтары, жобалары, жоспарлары және байланыс мәліметтері."
+ - Proposed contact: "Kanat Bizhan GitHub-та: оны қалай табуға болады және бұл сайтта не жарияланады, не жарияланбайды."
+ - Reason: removes the suffix risk and avoids "нелер".
+ - "GitHub-та", "GitHub-тағы" are plausible, because б is devoiced at the end of a word. Unverified.
+
+12. K8 | MEDIUM | kk `pages.home.h1`, `pages.home.lead`, `pages.home.route[0].text`, `pages.plans.studyPlans[0].text`
+ - Current: "Мен Kanat Bizhan, KBTU университетінде оқимын" / "Алматыдағы KBTU университетінде «Ақпараттық жүйелер» мамандығында оқимын…" / "KBTU университетіне «Ақпараттық жүйелер» мамандығына оқуға түсу." / "KBTU университетінде «Ақпараттық жүйелер» мамандығы бойынша оқуды аяқтау."
+ - Proposed:
+   - h1: "Мен — Kanat Bizhan, KBTU-да оқимын"
+   - lead: "Алматыдағы KBTU-да «Ақпараттық жүйелер» мамандығы бойынша оқимын, 1С-пен жұмыс істеймін және этикалық хакингке қызығамын."
+   - route[0]: "KBTU-ға «Ақпараттық жүйелер» мамандығы бойынша оқуға түсу."
+   - plans: "KBTU-да «Ақпараттық жүйелер» мамандығы бойынша оқуды аяқтау."
+ - Reason: "KBTU университеті" is a tautology, since the U already means university. "мамандығында оқимын" is unusual, while "мамандығы бойынша" is usual and is already used in plans, so the pages are inconsistent. The copula is missing in the h1. "KBTU-да / KBTU-ға" is by the reading of the final "у". Unverified for a Latin abbreviation.
+ - "1С-пен" is correct, because -пен follows voiceless с.
+ - "мамандық" for the programme is fine. "білім беру бағдарламасы" is the stricter term, so this is optional.
+
+13. K9 | MEDIUM (unverified) | kk `pages.subjects.items[4].text`
+ - Current: "Бағдарламаларды сыныптар мен объектілерден құрастыру…". Proposed: "…класстар мен объектілерден құрастыру…".
+ - Reason: "сынып" first means a school grade. "класс" is the usual form in Kazakh programming texts. Unverified.
+
+14. K10 | MEDIUM | kk `pages.subjects.description`, `pages.subjects.lead`, `pages.subjects.listHeading`
+ - Current: "Өтілген пәндер және әр пәннің неге арналғаны туралы бір сөйлем." / "мен өткен пәндердің тізімі…, әрқайсысына пәннің неге арналғаны туралы бір сөйлем жазылған." / "Өтілген пәндер".
+ - Proposed description: "Өткен пәндер және әр пәннің мазмұны туралы бір сөйлем. Бағалар жарияланбайды."
+ - Proposed lead: "Бұл бетте мен өткен пәндердің тізімі берілген, әр пәннің мазмұны бір сөйлеммен сипатталған. Бағалар сайтта жарияланбайды."
+ - Proposed heading: "Өткен пәндер".
+ - Reason: "өтілген" and "өткен" are mixed. "неге арналғаны" is a calque of "what it is about". "өткен" is unverified as the best term for "completed".
+
+15. RU1 | MEDIUM | ru `pages.projects.items[0].text`
+ - Current: "…вводишь время начала и длительность, и он отвечает…"
+ - Proposed: "…вы вводите время начала и длительность, а он отвечает, можно ли забронировать аудиторию, а если нельзя — почему."
+ - Reason: the site addresses the reader as "вы" everywhere else ("вы читаете", "ваш IP", "вашем браузере"). Informal "вводишь" breaks the register. kk uses "енгізесіз" (formal).
+
+16. RU2 | MEDIUM | ru `pages.projects.description`, `pages.projects.lead`, `pages.interests.activities[1].text`, `contact.links[0].note`
+ - Current: "открытых проектов", "открыта на GitHub", "открытый профиль", next to "публичный контакт" and "будет публичным".
+ - Proposed: "публичных проектов", "доступна публично на GitHub", "публичный профиль".
+ - Reason: "открытый проект" suggests open source, while the meaning is "visible to everyone". The ru text mixes two words. GitHub's own label is "Публичный". kk "жария" is the matching single term; see K11.
+
+17. RU3 | MEDIUM | ru `contact.links[1].label`
+ - Current: "Обращения (issues) в репозитории сайта". Proposed: "Раздел «Issues» в репозитории сайта".
+ - Reason: "обращения" sounds like support tickets. The visible GitHub tab is called "Issues", so a label with that word is easier to find. "Задачи (Issues)" is an acceptable alternative.
+ - kk equivalent: K12.
+
+18. K12 | LOW | kk `contact.links[1].label`
+ - Current: "Сайт репозиторийіндегі issues бөлімі". Proposed: "Сайт репозиторийіндегі «Issues» бөлімі (мәселелер тізімі)" (unverified).
+ - Reason: a lowercase Latin word inside Kazakh text reads like a leftover. The GitHub tab is labelled "Issues". Also check "аккаунты" in the note: "тіркелгі" is the localisation term, "аккаунт" is common. Keep, unverified.
+
+19. K11 | LOW (verdict, unverified) | kk "жария жоба" vs "ашық жоба"
+ - Keys: `pages.projects.description`, `pages.projects.lead`, `pages.interests.activities[1].text`, `contact.links[0].note`, `pages.contact.lead`, `contact.privacy[3]`.
+ - Verdict: keep "жария" and use it consistently, as the file now does. "ашық жоба" can read as open source (a licence), which is a different claim.
+ - Option: "жалпыға қолжетімді" where the meaning "visible to everyone" must be exact. "жария" is somewhat bureaucratic. Unverified.
+
+20. RU4 | MEDIUM | ru `contact.privacy[3]`
+ - Current: "Если вы напишете на GitHub, ваше сообщение будет публичным и подчиняется правилам GitHub."
+ - Proposed: "Если вы напишете на GitHub, ваше сообщение будет публичным, и на него распространяются правила GitHub."
+ - Reason: future "будет" is mixed with present "подчиняется" in one clause chain.
+
+21. K13 | LOW | kk `contact.privacy[0]`; also `pages.projects.items[1].text`
+ - Current: "cookie-файлдарын орнатпайды, …, аналитиканы қолданбайды".
+ - Proposed: "cookie файлдарын орнатпайды, …, аналитика құралдарын қолданбайды".
+ - Reason: remove the unnecessary hyphen. "cookie-файлдары" is fine, but elsewhere the text writes plain "cookie мен JavaScript", so the term is inconsistent. "аналитиканы қолданбайды" is understandable but vague; the tool word makes it clear. This is the verdict on "cookie-файлдары" and "аналитика": acceptable, minor edits.
+ - ru "cookie" and "аналитику" are fine.
+
+22. K14 | LOW | kk `contact.privacy[2]`
+ - Current: "Мұнда тек иесі өзі жариялауды шешкен мәліметтер ғана бар: телефон нөмірі, мекенжай, студенттік билет нөмірі, бағалар және құжаттар жарияланбайды."
+ - Proposed: "Сайтта тек иесі өзі жариялауды шешкен мәліметтер бар. Телефон нөмірі, үй мекенжайы, студенттік билет нөмірі, бағалар және құжаттар жарияланбайды."
+ - Reason: the colon followed by a list that ends in "жарияланбайды" reads as if the list is present. "тек … ғана" is doubled, and "мекенжай" is unspecific.
+ - "студенттік билет нөмірі" is the standard term in Kazakhstan. Keep it.
+
+23. RU5 | LOW | ru `contact.privacy[2]`
+ - Current: "…нет номера телефона, адреса, номера студенческого билета, оценок и документов."
+ - Proposed: "Здесь есть только то, что владелец сам решил опубликовать. Номер телефона, домашний адрес, номер студенческого билета, оценки и документы не публикуются."
+ - Reason: "адреса" is ambiguous (e-mail address?), and the sentence is clearer split in two.
+
+24. K15 | LOW | kk `pages.subjects.items[0].text`, `[1].text`, `[3].name`, `[7].text`; `pages.projects.lead`
+ - "шарттар" for conditional statements. Proposed: "шартты операторлар".
+ - "ұзынырақ бағдарламаларды" is a calque of "longer". Proposed: "көлемдірек бағдарламаларды".
+ - Item [1] also omits "builds on the first".
+ - "желіні негізгі баптау" can read as "main", not "basic". Proposed: "желіні қарапайым баптау".
+ - "Алгоритмдер және деректер құрылымдары" reads more naturally as "Алгоритмдер мен деректер құрылымдары".
+ - `projects.lead`: "тек … ғана … тек" is redundant. Proposed: "Сілтеме тек жария жобаларда көрсетіледі, қалғандарында сипаттама ғана бар."
+ - Meaning is intact otherwise. Items [2], [5], [6], [8], [9] are fine. "іріктеу", "дерекқор", "осалдық", "мұрагерлік" are acceptable.
+
+25. K16 | LOW | kk `pages.plans.studyPlans[1].name` and `.text`
+ - Current: "Қауіпсіздік" / "Қауіпсіздікті және этикалық хакингті…". Proposed: "Ақпараттық қауіпсіздік" / "Ақпараттық қауіпсіздікті және этикалық хакингті…".
+ - Reason: bare "қауіпсіздік" can read as physical or occupational safety. This is a low-risk narrowing (ethical hacking is information security anyway).
+
+26. K17 / RU6 | LOW | kk `pages.interests.achievementsNone`; ru same key
+ - kk: "Атақтардың орнына жобаларымды көрсетемін". ru: "Вместо званий я показываю проекты".
+ - Proposed kk: "Оның орнына жобаларымды көрсетемін". Proposed ru: "Вместо этого я показываю проекты".
+ - Reason: "titles/званий" is an odd literal carry-over of en "Instead of titles" (en has the same oddity). Neutral wording is safer. The ground truth is "no achievements to list".
+
+27. K18 | LOW | verdicts on the UI doubts (kk)
+ - "Басты бет" (`nav.home`, `notFound.homeLink`, `notFound.text`): keep. It is standard. "Бастапқы бет" is wrong ("initial page"). Apply the same to the page title and the 404 text.
+ - "Келесі қадам" (`pages.home.route[3].label`, `routeNote`): keep, parallel to "Қазір". "Алда" is ambiguous. Alternative if wanted: "Алдағы жоспар".
+ - "Хоббилер" (`pages.interests.hobbiesHeading`, `description`): acceptable loanword with correct plural "хоббилер". Native alternative: "Әуестіктер" (unverified).
+ - "Қысқаша" (`pages.education.factsHeading`): too bare. Proposed: "Қысқаша мәлімет".
+ - "Мазмұнға өту" (`ui.skipLink`): acceptable. Clearer: "Негізгі мазмұнға өту" (unverified).
+ - "Мәзір" (`ui.menu`): keep. It is the standard term.
+ - "Негізгі навигация" (`ui.navLabel`): acceptable for an aria-label. Alternative: "Сайт мәзірі". Keep unless a native reader objects.
+ - "Құпиялылық" (`ui.privacyLink`, `contact.privacyHeading`): keep. Matches ru "Конфиденциальность".
+ - "студенттік билет нөмірі": keep.
+
+28. RU7 | LOW | verdicts on the ru doubts
+ - "Конфиденциальность" (`ui.privacyLink`, `contact.privacyHeading`): keep. "Приватность" is colloquial.
+ - "ИИ-ассистент для программирования" (`meta.aiNote`): correct. Optional: "для написания кода". The project texts omit "для программирования", so make that consistent.
+ - "Коротко" (`pages.education.factsHeading`): informal. Proposed: "Кратко" or "Основное".
+ - "Предметы" (`nav.subjects` and others): understandable, but "Дисциплины" is the term in Kazakh and Russian universities (low; matches kk "Пәндер").
+ - `meta.aiNote` "о человеке": more precise as "о владельце".
+
+29. RU8 | LOW | ru `pages.home.startLinks`; ru and kk `pages.home.route`
+ - "Прочитать об образовании" and "Посмотреть проекты" would be clearer as "Прочитать о моём образовании" and "Посмотреть мои проекты".
+ - The four route items mix noun, noun list, finite verb and infinitive, in both kk and ru. This is a mild inconsistency. Optional: all as short infinitives or all finite.
+ - ru `pages.subjects.description` and `pages.subjects.lead`: "о том, о чём каждый предмет" is clumsy. Proposed: "по одному предложению о содержании каждого предмета".
+
+30. G5 | LOW (unverified against ground truth) | all three languages
+ - Claims not in the ground truth, inferred from the repo or course context:
+   - `pages.home.route[2].text`: "Taking the Software Engineering course" (current course).
+   - `pages.projects.items[0].text`: what the tool does, "automated tests", "as the course asked".
+   - `contact.privacy[1]`: "free hosting provider".
+   - `meta.aiNote`: model name "Claude Sonnet 5.5".
+ - These may be true, but the owner should confirm each.
+ - Related consistency: the subject names are translated in kk and ru, while "Software Engineering" stays in Latin in both. The translated subject names may not match the official English names, so consider adding the English name in brackets.
+
+NOT CHECKED OR UNCERTAIN
+- Unverified Kazakh usage: hyphen plus suffix after Latin names, "сынып/класс", "өткен/өтілген" for "completed", "жария/ашық", "аккаунт/тіркелгі", "ЖИ-көмекші", "мамандығы бойынша" against "мамандығында", "оқудан тыс қызмет".
+- Whether KBTU has official kk/ru names for the ten subjects was not checked. The kk/ru names are plausible translations.
+- Project facts, repo URLs and the hosting claim were not verified against anything (no network).
+- Only the JSON text was reviewed, not the generated HTML. Titles and meta descriptions are in the right language and under 160 characters.
+- `AGENTS.md` AC-14 and the contact keys mention an e-mail address; the content files publish none, which matches the ground truth. Templates not checked.
+
+I am an AI. My Kazakh judgments in particular are not authoritative, and a native Kazakh reader must still confirm the Kazakh text before publication.

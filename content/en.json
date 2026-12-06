@@ -63,7 +63,7 @@
       "title": "Education — Kanat Bizhan",
       "description": "Where Kanat Bizhan studies: KBTU in Almaty, the major and the year of enrolment.",
       "h1": "Education",
-      "lead": "I study at the Kazakh-British Technical University (KBTU) in Almaty. This page gives my major and the year I enrolled. Details about my school are not published.",
+      "lead": "I study at the Kazakh-British Technical University (KBTU) in Almaty. This page gives my major and the year I enrolled. Details about my previous school are not published.",
       "factsHeading": "At a glance",
       "facts": [
         {
@@ -79,7 +79,7 @@
           "detail": "2024"
         },
         {
-          "term": "Previous high school",
+          "term": "Previous school",
           "detail": "Not published — my own decision."
         }
       ]
@@ -143,10 +143,6 @@
         {
           "name": "Ethical hacking",
           "text": "Finding weaknesses in systems, with the owner's permission, so that they can be fixed."
-        },
-        {
-          "name": "Building products",
-          "text": "Turning an idea into software that other people actually use."
         }
       ],
       "achievementsHeading": "Achievements",
@@ -155,13 +151,9 @@
         {
           "name": "Work with 1C",
           "text": "I work with 1C, a platform for business automation."
-        },
-        {
-          "name": "Public coursework on GitHub",
-          "text": "Some of my course projects are public on GitHub (see Projects)."
         }
       ],
-      "achievementsNone": "I have no awards or competition results to list yet. Instead of titles I show projects (see Projects)."
+      "achievementsNone": "I have no awards or competition results to list yet. Instead, I show projects (see Projects)."
     },
     "projects": {
       "title": "Projects — Kanat Bizhan",
