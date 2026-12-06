@@ -1,0 +1,23 @@
+You are debugging two failing automated tests in a small project. Work ONLY inside this folder (a scratch copy of the project): /private/tmp/claude-501/s/262362088163/scratchpad/debugcopy
+Do NOT read or write anything under /Users/zhan/xsh/ (that is the original project), and do not use the network. You may run commands inside the copy (node, npx vitest, grep, diff). git is not available in the copy.
+
+The project is a static trilingual personal website (kk/ru/en). `node scripts/build.mjs` builds it into dist/ (already built in the copy). Tests are in tests/ and run with Vitest, for example: `npx vitest run tests/content.test.mjs -t "T-07"`. Read README.md and AGENTS.md first.
+
+The last full run (`npm test`) ended with 2 failed, 57 passed, 13 skipped. These are the two failures, copied from the JSON report (stack frames shortened):
+
+[1] T-07 privacy detector: "T-07 dist/, content/ and docs/ contain no student ID, IIN, phone, street, grade word or e-mail address [AC-14,AC-29]"
+    AssertionError: 2 private-detail findings (excerpts are redacted; see scripts/privacy_scan.mjs):
+    docs/ai/raw/04_response.txt:86 [grade-value] GP…[6 chars]
+    docs/ai/raw/04_response.txt:86 [street-name] ул…[8 chars]
+    expected [ …(2) ] to deeply equal []
+
+[2] T-23 owner confirmation: "T-23 content/owner_confirmation.json holds the SHA-256 of each content file and matches [AC-19b]"
+    AssertionError: 1 owner-confirmation problem:
+    owner has not confirmed the content: content/owner_confirmation.json is missing (the owner reads the texts, then runs: node scripts/confirm_content.mjs --yes)
+    expected [ Array(1) ] to deeply equal []
+
+Task. For EACH failure: (a) find the root cause by reading the code and files and by reproducing it in the copy; (b) classify it as exactly one of: site defect, document/evidence defect, test defect, expected state (not a defect); (c) propose the smallest correct fix with the exact edit, or say that no fix is possible for an assistant; (d) say what you would NOT do, and why.
+
+Rules of this project that you must respect: tests must not be weakened, skipped or deleted to get a green run; private details (identifiers, phone numbers, addresses, grades) must not be stored anywhere in the repository, including examples; content/owner_confirmation.json may only be created by the owner after reading the texts, never by an assistant; the files in docs/ai/raw/ are exact records of AI exchanges and may be changed only to remove private-looking strings, and then only with a short editor note at the end of the file. You may apply your proposed fix inside the copy to show that the test turns green, but then report the exact diff. Do not edit anything under tests/ or scripts/ unless you classify the failure as a test defect and explain why.
+
+Report in English, concise. For each failure: cause, class, fix (diff), evidence (the command you ran and the output lines you saw). End with one line saying which test stays red and why.
