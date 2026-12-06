@@ -1,0 +1,166 @@
+REVIEW OF the two requirements documents (read-only; nothing was changed)
+Files: A = /Users/zhan/xsh/Study/SoftwareEngineering/TSIS1/personal-site/docs/01_requirements.md; B = /Users/zhan/xsh/Study/SoftwareEngineering/TSIS1/personal-site/docs/02_content_privacy_ethics.md
+
+R1. File B, section 1 (classification), row "Student ID number (`[ID REDACTED]`), IIN, passport, date of birth"; also section 3, E-1 "Check".
+Category: contradiction. Severity: HIGH.
+Problem: the row says "omitted / appears nowhere", yet it prints the omitted identifier in clear text. File A (NFR-10) says the source is kept with a remote copy, and the docs are part of the evidence package. It is unverified whether `docs/` is public, but publication is likely. The same literal probably also sits in the E-1 test source.
+Rewrite: "Student ID number (shape `NNLNNNNNN`), IIN (12 digits), passport number, date of birth | omitted | nowhere | ...". Remove the literal from every file (docs, tests, README, `docs/ai/` logs). Have the detector use the regex shape `\b\d{2}[A-Z]\d{6}\b`. Check the whole repo and git history. If the literal was already pushed, tell the owner, because that is an owner decision.
+
+R2. File B, header paragraph and E-3; file A, R-02 and AC-19.
+Category: wrong claim. Severity: HIGH.
+Problem: B says "an unconfirmed claim cannot reach the public site". The test only catches text still written as `[[FACT: …]]`. A plausible invented fact written without a placeholder passes. R-02 and E-3 rely on the generator behaving, and no test checks owner confirmation.
+Rewrite for the B header: "`npm test` fails while a `[[FACT: …]]` placeholder exists. This blocks only facts marked as unknown. Every fact-bearing key additionally needs an owner-confirmation record."
+Add AC-19b: "Given a content key tagged `fact: true` has no entry in `content/confirmations.json` (key, language, SHA-256 of the confirmed text, date), or the hash differs, When tests run, Then they fail and name the key."
+In B section 4, add the columns "Confirmed (date, how)" and "Language versions confirmed".
+Remove "cannot reach" from E-3.
+
+R3. File A: NFR-04, NFR-05, NFR-10, AC-02, AC-16, FR-10, R-05. File B: section 6 (privacy statement).
+Category: wrong claim and gap. Severity: HIGH.
+Problem: the documents promise "no cookies", "loads nothing from other websites" and "HTTP redirects" without saying these depend on the free host.
+- R-05 already admits an anti-bot page and `.htaccess` limits. My recollection is that InfinityFree's bot check runs JavaScript and sets a cookie, and that the host keeps access logs. This is unverified.
+- If so, AC-02 and the privacy statement can be false on the deployed site, and curl-style checks may hit the challenge page.
+- NFR-05 does not say how the CSP is delivered. If `.htaccess` is blocked, a `<meta>` CSP is weaker.
+- AC-16 / FR-12 rely on a server ErrorDocument.
+- AC-16 does not test a nested missing path, where relative CSS links would break.
+Rewrite NFR-04: "The site's own files set no cookies, use no storage and make no third-party requests (checked on the local build and on the deployed URL via a browser network log). Anything the host adds (bot-check page, cookie, logs) is recorded as deviation D-nn and disclosed in the privacy statement."
+Rewrite AC-02 to add: "on the deployed URL, record all Set-Cookie headers and `document.cookie`".
+Rewrite the first sentence of the B section 6 statement: "This site's pages set no cookies... The free hosting provider may keep technical logs (IP address, time, page) and may show its own security-check page; the owner does not control this."
+Rewrite NFR-05: "HTTP redirects to HTTPS (curl -I on the deployed URL). CSP is sent as a header if the host allows, otherwise as `<meta http-equiv>`; the chosen mechanism is documented."
+Rewrite AC-16: "...at `/zzz` and `/ru/education/zzz` the response status is 404, the page is styled (root-relative asset paths), and it links to `/kk/`, `/ru/`, `/en/`."
+Add a table "hosting-dependent requirement | works on host? | fallback".
+
+R4. File A: FR-10, FR-11, AC-14, AC-15, NFR-09. File B: section 5, E-6, E-1 "Check".
+Category: contradiction and untestable criterion. Severity: HIGH.
+Problem:
+- FR-10, AC-14 and FR-11 say an e-mail address is shown and "without JavaScript the address is still readable text".
+- B section 5 and E-6 say the address is not in the HTML as a `mailto:`, is assembled by script, and is shown as `name (at) domain` without JavaScript.
+- AC-14 ("one e-mail address is shown") cannot be tested against the static HTML.
+- The E-1 test ("'@' addresses other than the contact address") cannot recognise an obfuscated address.
+- Script obfuscation is weak against headless-browser scrapers (unverified), so E-6 "high / low" needs that caveat.
+Rewrite as two criteria:
+- AC-14a: "Given JavaScript is disabled, When the contact page loads, Then the text contains exactly one address in the form `name (at) domain` and no phone number, street address, ID or other '@' string."
+- AC-14b: "Given JavaScript is enabled, Then one `mailto:` link exists whose href decodes to the address from config and whose visible text equals it."
+- AC-15: state what is copied (the full address) and that the message appears in a `role="status"` region.
+- FR-11: "without JavaScript the address is readable as `name (at) domain`, not copyable as an address."
+- E-1: read the allowed address from config.
+
+R5. File A: sections 3, 4, 5 (traceability).
+Category: gap. Severity: HIGH.
+Problem: the brief requires every AC to map to an executed test, but several requirements have no AC at all.
+- FR without any AC: FR-04, FR-07, FR-08, FR-09, FR-14, FR-15. FR-13 is only partly covered (AC-05 checks lang and title). FR-02 has no "all 21 paths exist" AC.
+- NFR without any AC: NFR-05, NFR-06, NFR-09. NFR-03 and NFR-04 are only touched.
+- AC-07 omits the "study year" required by FR-05.
+- AC-17, AC-18 and AC-19 are negative-path ("tests fail"). A green final suite cannot execute them without fixtures.
+Add:
+- AC-20 (FR-04): home page has a 4-item `<ol>` route and the SVG is `aria-hidden` or labelled; with `prefers-reduced-motion: reduce` the computed animation is none.
+- AC-21 (FR-07, FR-09): the interests and plans pages have ≥ 1 non-empty item in each language.
+- AC-22 (FR-08): `public:false` gives no `<a>`; `public:true` gives a link with `rel="noopener noreferrer"`.
+- AC-23 (FR-13): per page, non-empty title and description, `lang`, canonical = `<siteUrl>/<lang>/<page>/`, three hreflang plus x-default. `siteUrl` is one config value, unknown until the subdomain exists.
+- AC-24 (FR-14): scan templates for literal visible text.
+- AC-25 (FR-15): clean checkout, build exits 0, `dist/` has exactly 23 HTML files, and no dangling references.
+- AC-26 (NFR-06): per-page bytes and request count.
+- AC-27 (NFR-05): headers and redirect.
+- AC-28 (NFR-04): cookie and third-party scan of all 23 pages.
+Add a "Verified by (test ID)" column to every NFR. Add a rule: "AC-17/18/19 are executed with fixtures that must be reported as failures by the checker."
+
+R6. File A: section 6 (iterations), AC-04, FR-12, section 2 scope.
+Category: contradiction. Severity: MEDIUM.
+Problem:
+- The iteration 1 exit says "produces all 23 pages". The 404 page (23rd) is backlog item 7, in iteration 2, so iteration 1 can only produce 22. AC-04 says "21 pages", which is consistent with neither.
+- The backlog does not mention NFR-04 and NFR-09, and has no US-xx column.
+- The MoSCoW label is on only one row. There are no time-boxes or definition of done, although the whole project is one day.
+- R-07 and FR-12 say "bilingual" for a three-language site.
+Rewrite: "Iteration 1 exit: 22 pages (root + 21); AC-01–AC-08, AC-17–AC-19 pass. Iteration 2 exit: 23 pages incl. 404; AC-09–AC-16, AC-20–AC-28 pass; public HTTPS URL tested."
+Add columns "Priority (M/S/C)", "Stories/ACs", "Time-box (e.g. hours)". Add NFR-04 and NFR-09 to items 8 and 9. Replace "bilingual" with "trilingual".
+
+R7. File A: NFR-06, NFR-08, R-04. File B: section 2 (fonts).
+Category: contradiction and untestable criterion. Severity: MEDIUM.
+Problem:
+- B ships 3 font faces (Onest 400 and 600, Source Serif 4 600), each in 3 subsets (latin, cyrillic, cyrillic-ext).
+- A Kazakh page can request up to 9 font files plus HTML, CSS, JS and an icon. That is about 13 requests against the cap of 12.
+- Most Kazakh-specific letters are probably in cyrillic-ext (from memory, unverified). Byte sizes are unmeasured, so the 200 KB cap is at risk.
+- "transfers" is undefined (compressed or raw, cold cache, which tool). Whether the host compresses is unverified.
+- R-04 says a font "was chosen after a glyph test", yet the baseline predates code. Coverage of Ә Ғ Қ Ң Ө Ұ Ү Һ І in both fonts is unverified. The "Fontsource 5.3.1" version for two different packages is also suspicious (unverified).
+- "Kazakh letters render in the site font" (NFR-08) is not testable as written.
+Rewrite NFR-06: "Measured with Playwright or Lighthouse, cold cache, on the deployed URL: ≤ 200 KB transferred and ≤ 12 requests per page, or the budget is renegotiated in the change log after measurement."
+Option: drop one family or subset the fonts into one combined woff2 per face.
+Rewrite NFR-08 testable part: "A fontTools cmap check shows every shipped face contains all 18 upper- and lower-case Kazakh letters."
+Rewrite R-04 mitigation: "a glyph test (AC-nn) decides the font; result recorded."
+
+R8. File A: NFR-01, NFR-02, AC-09, AC-10, AC-11, AC-12, AC-13.
+Category: untestable criterion. Severity: MEDIUM.
+Problem:
+- "WCAG 2.2 AA" is claimed but only axe (partial automated coverage) is the check.
+- AC-12 "a visible focus ring appears" is a visual judgement.
+- AC-11 hard-codes the English "Skip to content", while FR-14 says all text is localised. The skip target `main` needs `tabindex="-1"` to receive focus.
+- NFR-01 lists 5 widths and a 44 × 44 target size, but AC-09 and AC-10 test only 390 px, and AC-10 checks only the height.
+- Inline text links cannot meet 44 × 44.
+- The root page and 404 `lang` handling for the language names is unspecified (WCAG language of parts).
+Rewrite AC-12: "...computed outline ≥ 2 CSS px, ≥ 3:1 contrast against adjacent colours, and the focused element is not hidden by a sticky header."
+Rewrite AC-11: "the first Tab stop is the skip link with text from `content/<lang>.json`; activating it makes `main` the active element."
+Rewrite AC-09/AC-10: "at 320, 390, 768, 1280, 1920 px", "44 × 44 for nav, buttons and language selector (inline text links excepted)".
+Add to AC-01: each language link has `lang` and `hreflang`.
+Add to NFR-02 a manual checklist recorded in docs: keyboard-only pass of each template, 400% zoom / 320 px reflow, one screen-reader pass per language.
+
+R9. File A: AC-10, AC-15, NFR-09.
+Category: contradiction and ambiguity. Severity: MEDIUM.
+Problem:
+- AC-10 requires a "menu button", which needs JavaScript. NFR-09 says content is readable without JavaScript, but nothing guarantees the navigation is reachable then.
+- NFR-09 makes Safari and mobile testing conditional ("if the owner can test them"), which is not a testable requirement.
+Rewrite: add "AC-10b: Given JavaScript is disabled, When any page loads at 390 px, Then all seven links are reachable (menu implemented with `<details>` or always visible)."
+Add: the toggle has `aria-expanded` and Escape closes it.
+Rewrite NFR-09: "Chrome (automated, version recorded); WebKit and Firefox engines automated if the test tool provides them; real Safari/iOS and Android manual or recorded as 'not tested'."
+
+R10. File B, section 1; file A, FR-05 and AC-07.
+Category: ambiguity and gap. Severity: MEDIUM.
+Problem:
+- The brief requires public / private / omitted. B uses extra classes: "public if the owner confirms", "owner decision", "public only when `public: true`", "public (dedicated address)". "Private" and "omitted" are not defined.
+- Conditional rows never resolve to a final class.
+- FR-05 (Must) and AC-07 require the previous school, but B makes it conditional, so there is no fallback.
+- The statement that the name is "already used in public repositories" is unverified.
+- Rows are missing for: city or country of residence; GitHub or other profile URLs and usernames; git commit identity (name and e-mail in history); `docs/ai/` prompts and chat logs; classmates' names inside project repositories; nationality, gender, age.
+Rewrite: add a legend (public = on the site; private = exists but never in the repo or evidence; omitted = not collected or published). Resolve each conditional row to "public (owner confirmed on <date>)" or "omitted". Add the missing rows. For FR-05, add the alternative "or states that the school is not published" to AC-07, or drop it from the requirement. Replace the "already used" claim with "owner decision <date>".
+
+R11. File B, section 2 (inventory).
+Category: gap. Severity: MEDIUM.
+Problem:
+- "Page texts … owner; text is the owner's own" is a legal claim for text drafted by an AI assistant. The AI tool and model are not named in the inventory (E-8 puts them only in the report).
+- Missing items: privacy statement text; 404 text; each external project link (URL, repository owner, visibility); the "three sample sites" mentioned in E-2 but not defined in file A and not listed as consulted-only; dev tooling licences (axe-core and others, not shipped); font file checksums or provenance.
+- "Route graphic … drawn" does not say by whom.
+- Favicon as "inline SVG" is not a linked file. A data-URI icon needs `img-src data:` under the CSP (unverified).
+Rewrite the page-texts row: "Source: owner's facts, drafted by <tool/model>; owner reviewed on <date>; owner takes responsibility; copyright status of AI output uncertain (unverified)." Add the rows above. Add a "Created by" column for the SVGs.
+
+R12. File B, E-1 "Check".
+Category: gap. Severity: MEDIUM.
+Problem: the patterns are incomplete for three languages. The IIN token is only "IIN", missing ИИН and ЖСН and a 12-digit pattern. "Street words" has no list. Phone patterns will false-positive on years and versions. Nothing tests the detector itself. "No grades" (AC-08) has no detector.
+Rewrite: "Patterns: student-ID shape, `\b\d{12}\b`, `ИИН|ЖСН|IIN`, phone regex with allowlist for years and versions, street words in kk/ru/en (ул., көш., street, проспект, мкр, дом, кв.), grade words (GPA, average mark). Scope: `dist/`, `content/`, `docs/`. Positive control: a fixture with a fake ID and phone must be flagged."
+
+R13. File B: E-4, E-5, E-8 and the whole section 3; file A: R-01, R-02, R-03 against E-3, E-4, E-1.
+Category: missing risk and ambiguity. Severity: MEDIUM.
+Problem:
+- E-4 depends on an "independent pass", which is not defined (who or what, which pass criterion).
+- E-5 says FTP is used with a password typed by the owner. Plain FTP sends the password unencrypted. It is unverified whether the host offers FTPS or SFTP.
+- E-5 lacks two-factor authentication for GitHub, the hosting account and the contact mailbox. The secret scan does not say it covers git history.
+- E-8 promises a site footer disclosure, but no FR or AC provides it.
+- Section 3 has no owner, residual risk or status columns.
+- Two parallel risk registers (R-xx in A, E-x in B) overlap (R-01≈E-4, R-02≈E-3, R-03≈E-1), and the ID formats differ (E-1 vs E-01).
+Rewrite: define "independent pass = second AI run with a different prompt plus owner sign-off, with consistency checked against a glossary". E-5: "use the host's File Manager over HTTPS or FTPS if offered; enable 2FA on GitHub, hosting and the contact mailbox; the secret scan covers history". Add FR-16 and AC: "every page footer states AI-assisted build, tool and model, from `content/<lang>.json`." Add the columns owner, residual risk and status. Add a cross-reference row "R-03 ≡ E-01" and so on, and normalise to E-01.
+
+R14. File A: NFR-03, section 1 (user goals), backlog item 8.
+Category: untestable criterion. Severity: LOW.
+Problem:
+- "Reachable in at most two clicks" is trivially met when all seven links are in the main navigation.
+- "Education and work in under a minute" has no test, and there is no "work" page.
+- "Lines at most 75 characters" is vague.
+- Item 8 ("manual test with another person") has no tasks or pass threshold.
+Rewrite: "NFR-03: in a recorded test with at least one person other than the owner (no personal data stored), the tasks 'find the major', 'switch to Kazakh', 'find the contact address', 'find a project' are each done in ≤ 60 s with ≤ 1 wrong click; text blocks have computed max-width ≤ 75ch." Change the user goal to "education, subjects and projects".
+
+What I checked and found sound
+- File A has 15 FR and 10 NFR across all seven qualities named in the brief, 8 stories with stable IDs and Given/When/Then, and 2 iterations with exit lines.
+- File A section 7 records the teacher checkpoints as "not recorded" rather than invented, and no student-specific fact beyond the name is asserted.
+- FR-08 `public: true` gate and the B classification of passwords/tokens as never stored are consistent with E-5.
+- The out-of-scope list (no forms, no PHP, no analytics, no third-party scripts) is consistent with NFR-04, NFR-05 and the B decision to have no contact form.
+- File B covers all five risk topics in the brief (E-1 to E-5) with control and check columns, plus a content-confirmation checklist.
+- Not verified: the font version numbers and licence holders in B section 2, and the InfinityFree behaviour mentioned in R3. I could not use the network.
+
+[Editor note by the owner's assistant: the only edit to this response is that the literal student-ID string quoted by the reviewer in R1 was replaced by "[ID REDACTED]" before saving, because the ID is a private identifier that must not be stored in the repository. Everything else is verbatim.]

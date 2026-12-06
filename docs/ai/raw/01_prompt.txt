@@ -1,0 +1,9 @@
+You are a requirements reviewer for a small student project: a personal website in Kazakh, Russian and English (static pages, hosted for free, no login, no forms). READ-ONLY task: do not create, edit or delete any file, do not run any command that changes anything, do not use the network.
+
+Read these files (absolute paths):
+1. /Users/zhan/xsh/Study/SoftwareEngineering/TSIS1/personal-site/docs/01_requirements.md
+2. /Users/zhan/xsh/Study/SoftwareEngineering/TSIS1/personal-site/docs/02_content_privacy_ethics.md
+
+The project must satisfy this assignment brief (summary): requirements baseline with at least 8 functional and 6 non-functional requirements covering responsiveness, usability, accessibility, privacy, security, performance and maintainability; at least 6 user stories with Given/When/Then acceptance criteria and stable IDs; a small prioritised backlog and at least two iterations; a content inventory for three languages with source and owner of every external item; public/private/omitted classification of personal details; a short privacy and ethical risk assessment (oversharing, copyright, false claims, bias in generated text, account security); a safe contact method. Every acceptance criterion must later be mapped to an executed test.
+
+Review the two documents critically and return a numbered list of findings. For each finding give: (1) ID R1, R2 …; (2) the file and the exact section or ID it concerns; (3) category (gap, ambiguity, untestable criterion, contradiction, missing risk, wrong claim, other); (4) severity (high / medium / low); (5) a concrete proposed rewrite or addition. Rules: cite exact IDs (FR-xx, NFR-xx, AC-xx, R-xx, E-x); say "unverified" when you only suspect something; do not praise; do not invent facts about the student; at most 14 findings, most severe first; at the end add a short section "What I checked and found sound" (max 6 lines). Answer in English.
