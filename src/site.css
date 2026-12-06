@@ -166,15 +166,10 @@ dd { overflow-wrap: break-word; }
 .route-text { display: block; overflow-wrap: break-word; }
 
 /* ---------- Contact ---------- */
-.email-address { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; font-size: var(--step-1); font-weight: 600; overflow-wrap: anywhere; }
-.email-address a { display: inline-flex; align-items: center; min-height: var(--target); }
-.copy-button {
-  min-height: var(--target); min-width: var(--target); padding: 0 1.25rem;
-  border: 2px solid var(--spruce); border-radius: 2px; background: var(--snow); color: var(--spruce);
-  font: inherit; font-size: var(--step-0); font-weight: 600; cursor: pointer;
-}
-.copy-button:hover { background: var(--tint); }
-.copy-status { min-height: 1.6em; color: var(--spruce); }
+.contact-links { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; padding: 0; }
+.contact-links li { display: flex; flex-direction: column; gap: 0.15rem; }
+.contact-links a { display: inline-flex; align-items: center; min-height: var(--target); font-size: var(--step-1); font-weight: 600; overflow-wrap: anywhere; }
+.link-note { color: var(--scree); }
 
 /* ---------- Previous / next ---------- */
 .pager { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--tint); }

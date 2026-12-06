@@ -21,7 +21,6 @@ const PAGE_WEIGHT_LIMIT = 200 * 1024;                   // NFR-06
 const PLACEHOLDER = /\[\[FACT:/g;
 
 const ASSET_CSS = '/assets/site.css';
-const ASSET_JS = '/assets/app.js';
 const ASSET_ICON = '/assets/favicon.svg';
 const FAVICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#10303A"/>'
   + '<path d="M3 25 L11 15 L16 20 L22 8 L29 25" fill="none" stroke="#F5F8F9" stroke-width="2.5" stroke-linejoin="round"/>'
@@ -106,14 +105,14 @@ function reader(entry, prefix = '') {
 function validate(store) {
   const problems = [];
 
-  // 1. every value is non-empty text or true/false; the e-mail address is never written as one string
+  // 1. every value is non-empty text or true/false; no e-mail address is published (C-03)
   for (const lang of LANGS) {
     const { file, flat } = store[lang];
     for (const [key, value] of flat) {
       if (value === EMPTY) problems.push(`${file}: '${key}' is an empty list or object`);
       else if (typeof value === 'string') {
         if (value.trim() === '') problems.push(`${file}: '${key}' is empty`);
-        else if (value.includes('@')) problems.push(`${file}: '${key}' contains the at sign; the e-mail address must stay split in contact.emailUser / contact.emailDomain`);
+        else if (value.includes('@')) problems.push(`${file}: '${key}' contains the at sign; this site publishes no e-mail address`);
       } else if (typeof value !== 'boolean') {
         problems.push(`${file}: '${key}' must be text or true/false`);
       }
@@ -156,6 +155,19 @@ function validate(store) {
       if (decisions.size > 1) problems.push(`pages.projects.items.${i}: 'public' and 'url' must be the same in all three language files`);
     });
   }
+  // 5. contact links: only https://github.com/... and the same address in all three languages (C-03, AC-15)
+  const refLinks = store.en.data?.contact?.links;
+  if (Array.isArray(refLinks)) {
+    refLinks.forEach((_, i) => {
+      const urls = LANGS.map((l) => store[l].data?.contact?.links?.[i]?.url);
+      for (const [n, url] of urls.entries()) {
+        if (typeof url !== 'string' || !/^https:\/\/github\.com\/[A-Za-z0-9._\/-]+$/.test(url)) {
+          problems.push(`${store[LANGS[n]].file}: 'contact.links.${i}.url' must be an https://github.com/... address`);
+        }
+      }
+      if (new Set(urls).size > 1) problems.push(`contact.links.${i}.url must be the same in all three language files`);
+    });
+  }
   return problems;
 }
 
@@ -176,7 +188,7 @@ function placeholders(store) {
 }
 
 // ---------------------------------------------------------------- Renderer
-function head({ title, description, canonical, alternates, script, noindex }) {
+function head({ title, description, canonical, alternates, noindex }) {
   const lines = [
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -187,7 +199,6 @@ function head({ title, description, canonical, alternates, script, noindex }) {
   if (canonical) lines.push(`<link rel="canonical" href="${E(abs(canonical))}">`);
   for (const [hreflang, path] of alternates || []) lines.push(`<link rel="alternate" hreflang="${hreflang}" href="${E(abs(path))}">`);
   lines.push(`<link rel="icon" href="${ASSET_ICON}" type="image/svg+xml">`, `<link rel="stylesheet" href="${ASSET_CSS}">`);
-  if (script) lines.push(`<script src="${ASSET_JS}" defer></script>`);
   return lines.map((l) => `  ${l}`).join('\n');
 }
 
@@ -264,7 +275,7 @@ function itemList(items, { year = false } = {}) {
     const yearHtml = year ? `<span class="item-year">${H(it.text('year'))}</span>` : '';
     let name = H(it.text('name'));
     if (it.has('public') && it.flag('public') && it.has('url') && it.text('url').trim() !== '') {
-      name = `<a href="${E(it.text('url'))}" rel="noopener">${name}</a>`;
+      name = `<a href="${E(it.text('url'))}" rel="noopener noreferrer">${name}</a>`;
     }
     return `        <div class="item"><dt class="item-name">${name}${yearHtml}</dt><dd>${H(it.text('text'))}</dd></div>`;
   });
@@ -307,7 +318,7 @@ ${stops.join('\n')}
     return [
       intro(c, 'interests'),
       section('hobbies-heading', c.text('pages.interests.hobbiesHeading'), itemList(c.each('pages.interests.hobbies'))),
-      section('achievements-heading', c.text('pages.interests.achievementsHeading'), itemList(c.each('pages.interests.achievements'), { year: true })),
+      section('achievements-heading', c.text('pages.interests.achievementsHeading'), `      <p>${H(c.text('pages.interests.achievementsNone'))}</p>`),
       section('activities-heading', c.text('pages.interests.activitiesHeading'), itemList(c.each('pages.interests.activities'))),
     ].join('\n');
   },
@@ -326,22 +337,11 @@ ${stops.join('\n')}
   },
 
   contact(c) {
-    const user = c.text('contact.emailUser');
-    const domain = c.text('contact.emailDomain');
-    const data = [
-      `data-user="${E(user)}"`,
-      `data-domain="${E(domain)}"`,
-      `data-copy="${E(c.text('ui.copyButton'))}"`,
-      `data-copied="${E(c.text('ui.copied'))}"`,
-      `data-failed="${E(c.text('ui.copyFailed'))}"`,
-    ].join(' ');
-    const email = `      <p class="email-address"><span data-email ${data}>${H(user)} (at) ${H(domain)}</span></p>
-      <p class="copy-status" data-copy-status aria-live="polite"></p>
-      <noscript><p class="note">${E(c.text('contact.noScriptNote'))}</p></noscript>`;
+    const links = c.each('contact.links').map((l) => `        <li><a href="${E(l.text('url'))}" rel="noopener noreferrer">${E(l.text('label'))}</a> <span class="link-note">${E(l.text('note'))}</span></li>`);
     const privacy = c.text('contact.privacyHeading');
     const paragraphs = c.each('contact.privacy').map((p) => `      <p>${E(p.text(''))}</p>`);
     return `${intro(c, 'contact')}
-${section('email-heading', c.text('contact.emailHeading'), email)}
+${section('contact-heading', c.text('contact.linksHeading'), `      <ul class="contact-links">\n${links.join('\n')}\n      </ul>`)}
     <section id="privacy" aria-labelledby="privacy-heading">
       <h2 id="privacy-heading">${E(privacy)}</h2>
 ${paragraphs.join('\n')}
@@ -357,7 +357,6 @@ function renderPage(store, lang, page) {
     description: c.text(`pages.${page}.description`),
     canonical: pagePath(lang, page),
     alternates,
-    script: page === 'contact',
   });
   const body = `  <a class="skip-link" href="#main">${E(c.text('ui.skipLink'))}</a>
 ${siteHeader(store, c, lang, page)}
@@ -454,7 +453,7 @@ function listFonts() {
 
 function writeSite(files) {
   const { dir, fonts, licences } = listFonts();
-  for (const needed of ['src/site.css', 'src/app.js', 'src/htaccess.txt', 'src/route.svg.html']) {
+  for (const needed of ['src/site.css', 'src/htaccess.txt', 'src/route.svg.html']) {
     if (!existsSync(join(ROOT, needed))) throw new BuildError(`${needed}: file not found`);
   }
   rmSync(DIST, { recursive: true, force: true });
@@ -464,7 +463,6 @@ function writeSite(files) {
     writeFileSync(join(DIST, rel), html);
   }
   copyFileSync(join(ROOT, 'src', 'site.css'), join(DIST, 'assets', 'site.css'));
-  copyFileSync(join(ROOT, 'src', 'app.js'), join(DIST, 'assets', 'app.js'));
   copyFileSync(join(ROOT, 'src', 'htaccess.txt'), join(DIST, '.htaccess'));
   writeFileSync(join(DIST, 'assets', 'favicon.svg'), FAVICON_SVG);
   for (const name of [...fonts, ...licences]) copyFileSync(join(dir, name), join(DIST, 'assets', 'fonts', name));
@@ -474,7 +472,7 @@ function writeSite(files) {
 // ---------------------------------------------------------------- self-check of the output
 function verifyOutput(files, fontBytes) {
   const problems = [];
-  const staticBytes = statSync(join(DIST, 'assets', 'site.css')).size + statSync(join(DIST, 'assets', 'app.js')).size + fontBytes;
+  const staticBytes = statSync(join(DIST, 'assets', 'site.css')).size + fontBytes;
   let heaviest = 0;
   for (const [rel, html] of files) {
     const name = rel.replace(/\\/g, '/');
@@ -484,9 +482,9 @@ function verifyOutput(files, fontBytes) {
     if (!/^<!doctype html>\n<html lang="(kk|ru|en)">/.test(html)) bad('missing <!doctype html> or <html lang>');
     if (/\sstyle\s*=/i.test(html) || /<style[\s>]/i.test(html)) bad('inline style found (CSP forbids it)');
     if (/<[^>]*\son[a-z]+\s*=/i.test(html)) bad('inline event handler found (CSP forbids it)');
-    for (const tag of html.match(/<script[^>]*>/gi) || []) if (!/\ssrc="\//.test(tag)) bad(`script without a local src: ${tag}`);
+    if (/<script[\s>]/i.test(html)) bad('a <script> element was found; the site ships no JavaScript (C-03)');
     if (/<(link|script|img)\b[^>]*\s(href|src)="(https?:)?\/\//i.test(html.replace(/<link rel="(canonical|alternate)"[^>]*>/g, ''))) bad('third-party resource found');
-    if (html.includes('@')) bad('contains an at sign (the address must only be assembled by app.js)');
+    if (html.includes('@')) bad('contains an at sign: no e-mail address is published (C-03)');
     for (const m of html.matchAll(/\s(?:href|src)="(\/[^"]*)"/g)) {
       const target = m[1].split('#')[0].split('?')[0];
       if (target.startsWith('//')) continue;
