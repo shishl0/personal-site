@@ -84,6 +84,17 @@ The final message of each sub-agent (its "hand-back") was extracted from the age
 | Changes made | `--ssl-reqd` in the deploy script, HSTS, link rule and `javascript:` check, new tests T-28 and T-29 and an enlarged-text check in T-13, layout fix for 200 % text on a phone, wider privacy scope. |
 | Verification sources | Each finding checked by reading the file or running the command; a Chrome probe for the layout (320 and 390 px, 100/150/200 %); full test run after the fixes (77 tests, 63 passed, 1 failed = T-23, 13 skipped). |
 
+### Exchange 07 — refactoring the build script into the modules of the design
+
+| | |
+|---|---|
+| Tool, date | Claude Code 2.1.335, Claude Sonnet 5.5, sub-agent; sent 6 Dec 2026 18:48 (+05), finished 18:54, 39 tool calls |
+| Prompt summary | "Split the 554-line build script into the four modules of the class diagram (and, if justified, a small shared file) without changing any behaviour: the output of `dist/` must be byte-identical, console output and exit codes equal; no dependency; edit nothing else." |
+| Output used | `scripts/build.mjs` (72 lines) and five modules in `scripts/build/` (591 lines in total); the agent's list of differences between the diagram and the code. |
+| Problems found in the output | None in the code. One difference in the agent's own comparison (a Node stack trace shows new file names, unavoidable). The agent also found a small existing defect (a missing `src/route.svg.html` gives a raw error instead of `BUILD FAILED`) and correctly left it alone. |
+| Changes made | The agent's files copied into the repository; class and architecture diagrams redrawn from the real code (the diagram, not the code, was changed to match); `AGENTS.md`, `README.md`, `docs/03_design.md` updated by me. |
+| Verification sources | Hashes of `dist/` (with and without `SITE_URL`) recorded by me before the agent started and again after applying its files: equal; the agent's 56-scenario comparison script, rerun by me against the old and the new `scripts/`: 55 equal, one differs only in a stack trace; `tests/content.test.mjs` (38 passed, 1 failed = T-23 as before). |
+
 ## What the AI did not decide
 
 The facts about the person, what is public and what is private, the three texts as published, the hosting, and every submission step are the owner's. The AI wrote the first version of a Kazakh and Russian text, and a second AI reviewed it; **only the owner's reading of the three texts turns them into the owner's statements** (`content/owner_confirmation.json`).

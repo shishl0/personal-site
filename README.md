@@ -38,12 +38,12 @@ content/owner_confirmation.json     created by the owner (hashes of the confirme
 src/site.css                        the only stylesheet (design tokens as CSS variables, @font-face)
 src/route.svg.html                  the decorative ridge-line drawing of the home page (inline SVG)
 src/htaccess.txt                    copied to dist/.htaccess (HTTPS redirect, headers, 404, caching)
-scripts/                            build.mjs, privacy_scan.mjs, confirm_content.mjs, traceability.mjs, licences.mjs, deploy_ftp.sh
+scripts/                            build.mjs (entry point), build/ (content_store, validator, renderer, site_writer, shared), privacy_scan.mjs, confirm_content.mjs, traceability.mjs, licences.mjs, deploy_ftp.sh
 tests/                              Vitest tests (content, browser, a11y, deployed) and helpers
 assets/fonts/                       self-hosted Onest and Source Serif 4 (.woff2) and their OFL licences
 docs/                               requirements, privacy and ethics, design with UML, test plan, traceability, security, AI evidence
 evidence/results/                   JSON results of test runs
-tools/                              report PDF generator (development only)
+tools/                              report and evidence PDF generators (development only: `node tools/build_pdfs.cjs <outDir>`, needs pandoc and Chrome)
 dist/                               generated site (git-ignored)
 ```
 
@@ -71,7 +71,7 @@ That is 23 HTML files: 1 root + 7 pages × 3 languages + 404. The path after the
 7. **Page titles and descriptions** are `pages.<page>.title` and `pages.<page>.description`; keep a description under about 160 characters.
 8. After any change to a content file the owner's confirmation no longer matches; read the change and confirm again with `node scripts/confirm_content.mjs --yes`.
 
-Do not put text into `scripts/build.mjs` or `src/site.css`. Every visible word, label, alt/aria text, status message and metadata value comes from the content files (test T-26 checks this).
+Do not put text into `scripts/build.mjs`, `scripts/build/*.mjs` or `src/site.css`. Every visible word, label, alt/aria text, status message and metadata value comes from the content files (test T-26 checks this).
 
 ## The placeholder rule
 

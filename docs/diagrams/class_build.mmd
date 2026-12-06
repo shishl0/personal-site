@@ -1,35 +1,48 @@
 classDiagram
   direction LR
+  class BuildEntry {
+    scripts/build.mjs
+    +main() reads SITE_URL and --strict
+    -siteUrl() string
+  }
   class ContentStore {
-    +load(lang) Content
-    +keys(lang) string[]
-    -readJson(path)
+    scripts/build/content_store.mjs
+    +loadContent() Store
+    +reader(entry) Reader
+    -flatten(value) Map
   }
   class Validator {
-    +sameKeys(kk, ru, en) Problem[]
-    +noPlaceholders(content) Problem[]
-    +safeLinks(projects, contact) Problem[]
+    scripts/build/validator.mjs
+    +validate(store) Problem[]
+    +placeholders(store) Counts
   }
   class Renderer {
-    +page(lang, slug, content) Html
-    +root(contents) Html
-    +notFound(contents) Html
-    -head(lang, slug, content) Html
-    -nav(lang, slug, content) Html
-    -switcher(lang, slug) Html
-    -route(content) Html
+    scripts/build/renderer.mjs
+    +renderAll(store, base) Map
+    -renderPage(store, lang, page, base) Html
+    -renderRoot(store, base) Html
+    -renderNotFound(store, base) Html
   }
   class SiteWriter {
-    +write(distDir, pages)
-    +copyAssets(distDir)
-    +writeHtaccess(distDir)
+    scripts/build/site_writer.mjs
+    +writeSite(files) FontBytes
+    +verifyOutput(files, fontBytes) Problems
+  }
+  class Shared {
+    scripts/build/shared.mjs
+    ROOT, DIST, LANGS, BuildError
   }
   class Browser {
     +site.css : layout, tokens, motion
     +no JavaScript
   }
-  ContentStore --> Validator : content for 3 languages
-  ContentStore --> Renderer : content
-  Validator ..> SiteWriter : build stops on problems
-  Renderer --> SiteWriter : html strings
+  BuildEntry --> ContentStore : loads content for 3 languages
+  BuildEntry --> Validator : problems stop the build
+  BuildEntry --> Renderer : store and SITE_URL
+  BuildEntry --> SiteWriter : html strings
+  Renderer ..> ContentStore : reader gives checked access to keys
+  ContentStore ..> Shared
+  Validator ..> Shared
+  Renderer ..> Shared
+  SiteWriter ..> Shared
   SiteWriter --> Browser : dist/ files (static)

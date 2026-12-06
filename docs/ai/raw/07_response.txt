@@ -1,0 +1,126 @@
+# Report: build.mjs split into four modules (scratch copy)
+
+The output is byte-identical to the original. Both output hashes match, 55 of 56 recorded build scenarios behave the same, and the only difference is a Node stack trace. Of the 39 tests in `tests/content.test.mjs`, 38 pass and T-23 fails as expected. I did not run the browser tests, and I did not touch /Users/zhan/xsh/ or the network.
+
+Folder: `/private/tmp/claude-501/s/262362088163/scratchpad/refactor_copy`. I changed only `scripts/build.mjs` and the new files in `scripts/build/`. `dist/` there was rebuilt by the build itself.
+
+## 1. What I did
+
+| File | Lines | Responsibility |
+|---|---|---|
+| `scripts/build.mjs` | 72 (was 554) | Entry point. Holds `STRICT`, `siteUrl()` (SITE_URL), `main()` and the BuildError handling. `main()` runs load, validate, placeholders and `--strict`, render, write, verify, then the warnings and messages. |
+| `scripts/build/content_store.mjs` | 62 | `flatten`, `loadContent`, `reader`. Exports `loadContent`, `reader` and `EMPTY`. |
+| `scripts/build/validator.mjs` | 100 | `validate`, `placeholders` and the `PLACEHOLDER` regex. The F7 comment is kept. |
+| `scripts/build/renderer.mjs` | 274 | `E`/`H`, `pagePath`, `PAGES`, `ASSET_CSS`/`ASSET_ICON`, head, header, footer, pager, `BODIES`, `renderPage`, `renderRoot`, `renderNotFound` and `renderAll`. The FR-01 and FR-12 comments are kept. Only `renderAll` is exported. |
+| `scripts/build/site_writer.mjs` | 72 | `FAVICON_SVG`, `listFonts`, `writeSite`, `verifyOutput`, plus `PAGE_WEIGHT_LIMIT` (exported because `main` prints it). |
+| `scripts/build/shared.mjs` | 11 | `ROOT`, `DIST`, `LANGS`, `BuildError`. |
+
+Total after: 591 lines in 6 files. Before: 554 lines in 1 file.
+
+**Why `shared.mjs` exists.** `ROOT` is used by 3 modules, `LANGS` by 4, `BuildError` by 3, and `DIST` by the writer and `main`. Without it, modules would import constants from each other, for example the writer from the content store. `PAGES` is used only by the renderer, so it lives there.
+
+**`ROOT` and the working directory.** `ROOT` is computed from `shared.mjs`'s own location: `resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')`. No module uses an absolute path or the current working directory. The tests copy `scripts/` recursively, so `scripts/build/` goes with it. T-02, T-24 and T-29 build in temporary copies and passed, and my own "cwd elsewhere" scenario was identical.
+
+**Imports.** Only `node:fs`, `node:path`, `node:url` and the local modules. I checked every module for unused imports and for exports that nobody imports, and found none.
+
+**Functions that changed, not only moved.** The global `let BASE` and `abs()` could not cross a module boundary, so I removed them and pass the value as a parameter.
+- `renderAll(store, base)`, `renderPage(store, lang, page, base)`, `renderRoot(store, base)` and `renderNotFound(store, base)` now take `base`.
+- `head({ base, ... })` writes `E(base + canonical)` and `E(base + path)`. `main` uses a local `const base = siteUrl()`.
+- `renderNotFound` passes `base` to `head` although the 404 page has no canonical or alternate links today. That keeps the four renderers uniform and avoids an "undefined/..." trap later.
+- Nothing else changed apart from `export` keywords, imports and header comments.
+
+A diff of the sorted, trimmed lines of the original against the sum of the new files shows only these differences: imports, `export` keywords, the `base` threading, the relocated constants and the new headers. I kept the F5 comment in `main` (the `rmSync(DIST)` on a failed output check). I removed the old module divider lines.
+
+## 2. Evidence
+
+The original is saved at `/private/tmp/claude-501/s/262362088163/scratchpad/build.original.mjs`. The original `scripts/` folder is at `.../scratchpad/refactor_baseline/scripts`.
+
+**Hashes** (command: `node scripts/build.mjs --strict && (cd dist && find . -type f | LC_ALL=C sort | xargs shasum -a 256 | shasum -a 256)`). The tree is 37 files.
+
+| Run | Before | After |
+|---|---|---|
+| `--strict` | `aa619e5e48dec7d546074bcdf98e625753ccdb30d4898ae68077b13a477f8209` | the same |
+| `SITE_URL=https://example.invalid ... --strict` | `ae55175b0c1f6559bebda1780c7bdcc181722d6f8975ffa45aa4da772caa1d40` | the same |
+
+`diff -r dist .../refactor_baseline/dist_strict` and `.../dist_siteurl` both report no difference. I re-ran everything after my last edit.
+
+**Console and exit code**, original and refactored side by side in two temporary projects (`cmp` on stdout and stderr: byte-identical in all four):
+- Plain build and `--strict`: exit 0. Stdout is:
+  - `Content check: OK (3 languages, 135 keys each, identical key sets, no empty values)`
+  - `Placeholders [[FACT: ...]] still in content: 0 (kk 0, ru 0, en 0)`
+  - `Wrote 23 HTML files and assets to dist/`
+  - `Page weight upper bound (largest HTML + CSS + all fonts): 115.0 KB, limit 200 KB`
+- `SITE_URL=http://bad node scripts/build.mjs`: exit 1. Stderr is `BUILD FAILED` then `SITE_URL must look like https://name.example (origin only, no path); got 'http://bad'`.
+- `en.json` without `pages.education.lead`, in a temporary copy: exit 1. Stderr is `BUILD FAILED`, `Content check failed (1 problem):`, then `  - content/en.json: key 'pages.education.lead' is missing (it exists in content/kk.json, content/ru.json)`.
+
+**Wider scenario comparison.** `scratchpad/refactor_baseline/compare.mjs` runs 56 records, each in a fresh temporary project with a stale `dist/stale.txt` planted. It records exit code, stdout, stderr and the dist file list and hash. The scenarios cover:
+- SITE_URL variants.
+- Each content failure kind, including invalid JSON, a missing file, a project and contact link problem, a missing key in all three languages, a placeholder with and without `--strict`, and the description-over-160 warning.
+- Seven kinds of output-check failure, which leave no `dist/`.
+- Missing fonts, licences and CSS.
+- Page weight over the limit.
+- A run from another working directory.
+- A second run over an existing dist.
+
+Result: **55 of 56 records are identical** (`baseline.json` against `after.json`).
+
+**The one difference.** In the `route_svg_missing` scenario, `src/route.svg.html` is deleted, which raises an uncaught `ENOENT` (not a `BuildError`). Exit code 1, the message and the dist state are identical. Only the stack trace differs, because it shows `scripts/build.mjs:298` before and `scripts/build/renderer.mjs:121` plus `build.mjs:45` after. A stack trace shows file names and line numbers, so it cannot be identical after a split.
+
+**`npx vitest run tests/content.test.mjs`:** `Tests 1 failed | 38 passed (39)`, before and after.
+- The one failure is `T-23 content/owner_confirmation.json holds the SHA-256 of each content file and matches [AC-19b]`.
+- Its cause: `owner has not confirmed the content: content/owner_confirmation.json is missing`.
+- T-01, T-02, T-03, T-24, T-26 and T-29 pass, and so does the T-23 fixture test.
+- Logs: `.../refactor_baseline/vitest_before.txt` and `vitest_after.txt`.
+
+**`node scripts/privacy_scan.mjs`:** `privacy scan: 84 files in dist, content, docs, src, README.md, AGENTS.md, package.json - no findings` (exit 0). I also scanned the new files on their own with `node scripts/privacy_scan.mjs scripts/build scripts/build.mjs`: no findings.
+
+**Line counts** (`wc -l`) are in the table in section 1. No other file counts changed; I only edited `scripts/build.mjs` and added the files in `scripts/build/`.
+
+## 3. Doubts: the diagram against the code
+
+I added no code to match diagram labels.
+
+| Diagram | In the code |
+|---|---|
+| `ContentStore.load(lang)` | `loadContent()`. It loads all three languages in one call and returns `{kk, ru, en}`, each `{lang, file, data, flat}`. |
+| `ContentStore.keys(lang)` | Does not exist. The flattened key map `store[lang].flat` is read directly by `validate`, `placeholders` and `main` (`store.en.flat.size`). |
+| `ContentStore.readJson(path)` | Does not exist. It is inlined in `loadContent` (existence check plus `JSON.parse` with a BuildError). |
+| Not in the diagram | `reader(entry)` (checked `text`, `flag`, `each`, `has`) is what the renderer uses. It is the real public face of this module. |
+| `Validator.sameKeys` | Not a function. It is step 2 inside `validate(store)`. |
+| `Validator.noPlaceholders` | Exists as `placeholders(store)`, but it returns counts (`{found, total}`), not a Problem list. `main` decides between a report and the `--strict` error. |
+| `Validator.safeLinks` | Not a function. It is steps 4, 5 and 6 inside `validate`. |
+| `Renderer.page` / `root` / `notFound` | Exist as private `renderPage`, `renderRoot`, `renderNotFound` (extra `base` parameter). Only `renderAll` is public, and it is missing from the diagram. |
+| `head`, `nav`, `switcher`, `route` | `head`, `navItems` and `siteHeader`, `languageSwitch`, `routeSvg`. |
+| Not in the diagram | `siteFooter`, `pager`, `section`, `itemList`, `BODIES`. |
+| `SiteWriter.write(distDir, pages)` | `writeSite(files)`. `dist` is the constant `DIST`, not a parameter. |
+| `SiteWriter.copyAssets`, `writeHtaccess` | Do not exist. They are lines inside `writeSite` (CSS, favicon, fonts and licences, and `src/htaccess.txt` copied to `dist/.htaccess`). |
+| Not in the diagram | `verifyOutput` and the fonts listing (SiteWriter), and the `build.mjs` orchestrator. |
+| `Validator ..> SiteWriter : build stops on problems` | In reality `main()` throws the BuildError. The Validator and the SiteWriter never call each other. |
+
+**My view: change the diagram, not the code.** The diagram should show `loadContent`, `reader`, `validate`, `placeholders`, `renderAll` and `writeSite`/`verifyOutput`, and add an entry-point box for `build.mjs`.
+
+**Optional later step, not done:** `validate()` (about 75 lines, six numbered steps) could be split into key-set and link checks for readability. That is a design choice for the owner, not needed for the task.
+
+**One quirk I preserved on purpose.** `writeSite` checks that `src/route.svg.html` exists and throws a friendly BuildError, but that check can never fire. `renderAll` reads the file earlier, so a missing file gives a raw `ENOENT` stack trace instead of `BUILD FAILED`. Fixing it would change behaviour, so I left it. It could be fixed in a separate change.
+
+## 4. Proposed wording changes (I edited none of these files)
+
+**AGENTS.md**
+- Line 7: replace `` `src/*`, `scripts/build.mjs`, `tests/**` `` with `` `src/*`, `scripts/build.mjs`, `scripts/build/*.mjs`, `tests/**` ``.
+- Line 21: replace `the build script may import only `node:fs`, `node:path` and `node:url`` with `the build scripts (`scripts/build.mjs` and `scripts/build/*.mjs`) may import only `node:fs`, `node:path`, `node:url` and each other`.
+- Folder map (line 25): replace `` `scripts/build.mjs` the build; `` with `` `scripts/build.mjs` the build entry point (command line, order of the steps); `scripts/build/` its modules `content_store.mjs` (load and read content), `validator.mjs` (content checks, placeholders), `renderer.mjs` (all HTML), `site_writer.mjs` (write `dist/` and check it) and `shared.mjs` (project root, languages, `BuildError`); ``.
+- Line 53: replace `then read it in `scripts/build.mjs` with `c.text('path')`` with `then read it in `scripts/build/renderer.mjs` with `c.text('path')``.
+- Line 54: replace `` `PAGES` and a function to `BODIES` in `scripts/build.mjs` `` with `` `PAGES` and a function to `BODIES` in `scripts/build/renderer.mjs` ``.
+
+**README.md**
+- Folder map, the `scripts/` row: `scripts/                            build.mjs (entry point), build/ (content_store, validator, renderer, site_writer, shared), privacy_scan.mjs, confirm_content.mjs, traceability.mjs, licences.mjs, deploy_ftp.sh`.
+- Replace `Do not put text into `scripts/build.mjs` or `src/site.css`.` with `Do not put text into `scripts/build.mjs`, `scripts/build/*.mjs` or `src/site.css`.`
+
+**docs (owner-controlled, proposals only)**
+- `docs/03_design.md` line 7: replace `One dependency-free Node script (`scripts/build.mjs`)` with `One dependency-free Node program (the entry point `scripts/build.mjs` and four modules in `scripts/build/`)`.
+- Section 6.2 and `docs/diagrams/class_build.mmd`: update as in section 3.
+- `docs/diagrams/architecture.mmd` line 6: `B["scripts/build.mjs"]` could become `B["scripts/build.mjs + scripts/build/"]`.
+
+I am an AI, and the owner must verify the result (hashes and tests) before it is used.
+
+Evidence files are in `/private/tmp/claude-501/s/262362088163/scratchpad/`: `build.original.mjs`, `refactor_baseline/` (`compare.mjs`, `baseline.json`, `after.json`, `vitest_before.txt`, `vitest_after.txt`, `dist_strict`, `dist_siteurl`, `scripts`).

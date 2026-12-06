@@ -4,7 +4,7 @@ This repository is the personal website of Kanat Bizhan (KBTU student), in Kazak
 
 ## Scope
 
-Allowed to change: `content/*.json` (only when the task says so), `src/*`, `scripts/build.mjs`, `tests/**`, `README.md`, `AGENTS.md`, `package.json`.
+Allowed to change: `content/*.json` (only when the task says so), `src/*`, `scripts/build.mjs`, `scripts/build/*.mjs`, `tests/**`, `README.md`, `AGENTS.md`, `package.json`.
 Do **not** change: anything in `docs/` (owner-controlled documents; propose changes in your answer instead), `assets/fonts/` (fonts and licences), the secrets rules in `.gitignore`, `content/owner_confirmation.json` (only the owner creates it, with `node scripts/confirm_content.mjs --yes`). Never edit `dist/` by hand; it is generated. Never weaken or delete a test to make it pass: fix the site or report the failure.
 
 ## Commands
@@ -18,11 +18,11 @@ BASE_URL=https://... npm run test:deployed    # checks against the public site
 node scripts/privacy_scan.mjs dist content docs   # private-detail detector, exit 1 on a finding
 ```
 
-Node >= 20. **The site has no runtime dependencies and the build script may import only `node:fs`, `node:path` and `node:url`.** `devDependencies` are for tests and diagrams only (Vitest, puppeteer-core, axe-core, Mermaid); do not add another dependency unless the owner asks.
+Node >= 20. **The site has no runtime dependencies and the build scripts (`scripts/build.mjs` and `scripts/build/*.mjs`) may import only `node:fs`, `node:path`, `node:url` and each other.** `devDependencies` are for tests and diagrams only (Vitest, puppeteer-core, axe-core, Mermaid); do not add another dependency unless the owner asks.
 
 ## Folder map
 
-`content/<lang>.json` all text; `src/site.css` the only stylesheet; `src/route.svg.html` decorative route drawing; `src/htaccess.txt` becomes `dist/.htaccess`; `scripts/build.mjs` the build; `scripts/privacy_scan.mjs`, `scripts/confirm_content.mjs` checks used by the tests; `tests/` Vitest tests and helpers; `assets/fonts/` fonts and OFL licences; `docs/` documents; `dist/` output (git-ignored). There is **no JavaScript file** in the site.
+`content/<lang>.json` all text; `src/site.css` the only stylesheet; `src/route.svg.html` decorative route drawing; `src/htaccess.txt` becomes `dist/.htaccess`; `scripts/build.mjs` the build entry point (command line, order of the steps); `scripts/build/` its modules `content_store.mjs` (load and read content), `validator.mjs` (content checks, placeholders), `renderer.mjs` (all HTML), `site_writer.mjs` (write `dist/` and check it) and `shared.mjs` (project root, languages, `BuildError`); `scripts/privacy_scan.mjs`, `scripts/confirm_content.mjs` checks used by the tests; `tests/` Vitest tests and helpers; `assets/fonts/` fonts and OFL licences; `docs/` documents; `dist/` output (git-ignored). There is **no JavaScript file** in the site.
 
 ## Hard rules
 
@@ -50,8 +50,8 @@ Node >= 20. **The site has no runtime dependencies and the build script may impo
 
 - **A sentence or text change:** edit the value in all three content files (same key), run `npm run build`, then `npm test`. The owner confirms the changed text again.
 - **A list item:** copy an object in the array in all three files at the same index.
-- **A new key used by a template:** add it to the three files, then read it in `scripts/build.mjs` with `c.text('path')` (a missing key stops the build and names the key).
-- **A new page:** add its slug to `PAGES` and a function to `BODIES` in `scripts/build.mjs`, the keys `nav.<slug>` and `pages.<slug>.*` to all three files, and update the requirements with the owner. Do not do this unasked.
+- **A new key used by a template:** add it to the three files, then read it in `scripts/build/renderer.mjs` with `c.text('path')` (a missing key stops the build and names the key).
+- **A new page:** add its slug to `PAGES` and a function to `BODIES` in `scripts/build/renderer.mjs`, the keys `nav.<slug>` and `pages.<slug>.*` to all three files, and update the requirements with the owner. Do not do this unasked.
 
 ## Acceptance criteria (summary of docs/01_requirements.md; every one must stay true)
 

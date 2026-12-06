@@ -4,7 +4,7 @@ Editable sources: `docs/diagrams/*.mmd` (Mermaid) and `docs/diagrams/make_wirefr
 
 ## 1. Architecture in one paragraph
 
-The site is a **static website generated at build time**. Text lives in three JSON files (`content/kk.json`, `content/ru.json`, `content/en.json`). One dependency-free Node script (`scripts/build.mjs`) validates the three files, fills the page templates from `src/` and writes plain HTML into `dist/`: a language-choice page at `/`, seven pages in each language folder (`/kk/`, `/ru/`, `/en/`) and a `404.html`. `dist/` is uploaded to InfinityFree (File Manager or FTP). The browser needs no server code. **The site ships no JavaScript at all** (change C-03: the first generated version had a 40-line script for a contact e-mail and a copy button; the owner publishes only a GitHub contact, so the script was removed).
+The site is a **static website generated at build time**. Text lives in three JSON files (`content/kk.json`, `content/ru.json`, `content/en.json`). One dependency-free Node program (the entry point `scripts/build.mjs` and four modules in `scripts/build/`) validates the three files, fills the page templates from `src/` and writes plain HTML into `dist/`: a language-choice page at `/`, seven pages in each language folder (`/kk/`, `/ru/`, `/en/`) and a `404.html`. `dist/` is uploaded to InfinityFree (File Manager or FTP). The browser needs no server code. **The site ships no JavaScript at all** (change C-03: the first generated version had a 40-line script for a contact e-mail and a copy button; the owner publishes only a GitHub contact, so the script was removed).
 
 ![architecture](diagrams/architecture.svg)
 
@@ -47,6 +47,8 @@ Seven pages × three languages + root + 404 = **23 HTML files**. Page slugs are 
 ![sequence](diagrams/sequence_language_switch.svg)
 
 ### 6.2 Class diagram — build pipeline modules
+
+The four boxes ContentStore, Validator, Renderer and SiteWriter were first drawn in this document and the first AI-generated version kept them as sections of one 554-line file; exchange 07 split them into real modules with byte-identical output (see `docs/ai/07_evaluation.md`). The diagram shows what the code is now.
 
 ![class diagram](diagrams/class_build.svg)
 
