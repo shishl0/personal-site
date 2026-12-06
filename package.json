@@ -5,7 +5,10 @@
   "description": "Personal website of Kanat Bizhan in Kazakh, Russian and English. Static site generated from JSON content.",
   "type": "module",
   "scripts": {
-    "build": "node scripts/build.mjs"
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && vitest run",
+    "test:report": "npm run build && vitest run --reporter=json --outputFile=evidence/results/vitest-local.json",
+    "test:deployed": "vitest run tests/deployed.test.mjs"
   },
   "engines": {
     "node": ">=20"
