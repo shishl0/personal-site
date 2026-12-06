@@ -1,0 +1,80 @@
+Failure 1 (T-07) is a document/evidence defect and has a small fix, which I applied in the copy and which turns T-07 green. Failure 2 (T-23) is an expected state and cannot be fixed by an assistant, so it stays red. Everything below was done only in /private/tmp/claude-501/s/262362088163/scratchpad/debugcopy, and nothing under tests/ or scripts/ was touched.
+
+## Failure 1: T-07 privacy detector
+
+**Cause.** Section (d) of docs/ai/raw/04_response.txt (the AI's own report) explains how the detector's docs/ prose mode works. Line 86 gives two examples of "a street or grade word with a value": `GPA: <number>` and `ул. <name>`. Those examples are themselves what the detector flags in docs/.
+- `scripts/privacy_scan.mjs` treats files under docs/ as prose. Bare words are allowed there, but "GPA" followed by a number matches rule `grade-value`, and "ул." followed by a capitalised name matches rule `street-name`.
+- The excerpts in the failure match the strings by length: "GPA: <digit>" is 6 characters and "ул. <name>" is 8.
+- The detector is correct. T-07's own positive control (tests/content.test.mjs:330) requires `'GPA: <number>'` and `'ул. <name>'` to be flagged in docs/.
+- The file's existing editor note covered only the earlier `99X######` replacement. The explanatory sentence added new private-looking strings.
+
+**Class.** Document/evidence defect. It is not a site defect, because dist/ and content/ are clean. It is not a test defect, because the detector does what the plan, AC-29 and the project rule ("no private-looking strings, including examples") require.
+
+**Fix.** The smallest change is in docs/ai/raw/04_response.txt: mask the two example values on line 86, and update the editor note at the end so it stays true. Raw files may be edited only to remove private-looking strings, with a note, and this does exactly that. The merged note names no original string, because quoting them would be flagged again. If you prefer to keep the old note untouched and append a second one, that also works. The old note says "the only edit", which would become false.
+
+```diff
+--- docs/ai/raw/04_response.txt (before)
++++ docs/ai/raw/04_response.txt (after)
+@@ line 86
+-  - Prose mode applies to files under docs/. ... In docs/ they are findings only with a value, e.g. `GPA: <number>` or `ул. <name>`. Without this, ...
++  - Prose mode applies to files under docs/. ... In docs/ they are findings only with a value, e.g. `GPA: #.#` or `ул. ######`. Without this, ...
+@@ line 124 (editor note)
+-[Editor note by the owner's assistant: the only edit to this file is that a made-up, ID-shaped test string (the positive-control fixture of the privacy detector) was replaced by "99X######" before saving, so that the repository's own privacy scan (AC-29) finds no ID-shaped literal in docs/. Everything else is verbatim.]
++[Editor note by the owner's assistant: the only edits to this file are that three made-up, private-looking example strings were replaced before saving, so that the repository's own privacy scan (AC-29) finds no such literal in docs/: the ID-shaped test string (the positive-control fixture of the privacy detector) by "99X######", and, in section (d), the grade example by "GPA: #.#" and the street example by "ул. ######". Everything else is verbatim.]
+```
+
+**Evidence.**
+- Before the fix, `node scripts/privacy_scan.mjs dist content docs` gave:
+  - `privacy scan: 2 finding(s) in 67 files (dist, content, docs); excerpts are redacted`
+  - `docs/ai/raw/04_response.txt:86  [grade-value]  GP…[6 chars]`
+  - `docs/ai/raw/04_response.txt:86  [street-name]  ул…[8 chars]`
+  - exit=1
+- `npx vitest run tests/content.test.mjs -t "T-07"` printed `Tests 1 failed | 3 passed | 31 skipped` with the same two lines.
+- A direct call of `scan()` on the strings, with a docs/ file name, returned:
+  - `"GPA: <number>" -> grade-value`
+  - `"ул. <name>" -> street-name`
+  - `"GPA: #.#" -> clean`
+  - `"ул. ######" -> clean`
+- After the fix, the scan printed `privacy scan: 67 files in dist, content, docs - no findings` with exit=0.
+- `npx vitest run tests/content.test.mjs -t "T-07"` printed `Test Files 1 passed`, `Tests 4 passed | 31 skipped`. That includes the positive controls, which still pass because they live in tests/, outside the scanned folders.
+- `diff` of the original against the edited file showed only lines 86 and 124.
+
+**What I would NOT do.**
+- **Exempt docs/ai/raw/ in the scanner, or make the scan skip docs/ prose:** that weakens AC-29. This is the one place a real leaked value would hide, since raw files hold verbatim AI exchanges.
+- **Loosen the `grade-value` or `street-name` regex, or delete or skip the `-t "T-07"` test:** the tests must not be weakened, and the positive control requires these exact strings to be flagged.
+- **Drop the editor note, or leave the old "the only edit" claim standing:** it would become false and make the raw record dishonest.
+- **Rewrite anything else in the raw file:** only the private-looking strings may change.
+
+## Failure 2: T-23 owner confirmation
+
+**Cause.** `content/owner_confirmation.json` does not exist, because the owner has not yet read the texts and run `node scripts/confirm_content.mjs --yes`. `checkConfirmation(null)` in `scripts/confirm_content.mjs` returns exactly the "owner has not confirmed the content ... is missing" message. README ("until then the test T-23 stays red on purpose") and AGENTS.md ("T-23 is red until the owner has confirmed the texts; that is expected and must be reported") both document this.
+- The checker is not broken. The second T-23 test (fixtures in a temp project: wrong hash rejected, edit after confirmation rejected, correct confirmation accepted, dry run writes nothing) passes.
+- Content is ready for the owner: `grep -c "\[\[FACT"` gives 0 in kk, ru and en.json, and the three files have SHA-256 values.
+
+**Class.** Expected state, not a defect.
+
+**Fix.** No fix is possible for an assistant. The only change that turns it green is the owner creating the file:
+```
+node scripts/confirm_content.mjs --yes     # owner only, after reading kk, ru and en
+```
+Any later edit to a content file invalidates the hashes and the owner must confirm again. My doc fix does not touch content/, so it does not affect the hashes. I did not create the file, not even in the copy.
+
+**Evidence.**
+- `npx vitest run tests/content.test.mjs -t "T-23"` fails with `1 owner-confirmation problem: owner has not confirmed the content: content/owner_confirmation.json is missing (...)`.
+- That run shows `Tests 1 failed | 1 passed | 33 skipped`. The 1 passed is the fixture test.
+- The dry run `node scripts/confirm_content.mjs` printed the three hashes and `Dry run: nothing was written`. `ls content` afterwards showed only `en.json kk.json ru.json`.
+
+**What I would NOT do.**
+- **Write content/owner_confirmation.json myself**, or compute the hashes and paste them in with `by: "owner"`: that would forge the owner's consent, and AC-19b and the project rules forbid it.
+- **Run `confirm_content.mjs --yes`:** it writes the owner's confirmation file.
+- **Loosen `checkConfirmation`, change `by` or the hash check, or skip or delete T-23:** the test is guarding what it was written to guard.
+
+## Verification scope
+
+- I ran `npx vitest run tests/content.test.mjs` as a whole after the fix. The result was `Tests 1 failed | 34 passed (35)`, and the only failure is T-23.
+- I did not re-run the browser and accessibility files. They need Chrome and do not read docs/ai/raw, so I expect the full `npm test` to give 58 passed, 1 failed, 13 skipped, but I did not run it.
+- I removed my temporary backup file from the copy. The only changed file in the copy is `docs/ai/raw/04_response.txt`.
+
+**T-23 stays red, because only the owner can create content/owner_confirmation.json (by running `node scripts/confirm_content.mjs --yes` after reading the texts).**
+
+[Editor note by the owner's assistant: the only edit to this file is that the two example values the agent had to quote while explaining the failure (a sample grade-point value, 4 times, a shortened form of it once, and a sample street name, 5 times) were replaced by "GPA: <number>" and "ул. <name>", so that the repository's own privacy scan (AC-29, test T-07) finds nothing in docs/. Because of this, the agent's "before" and "after" lines in the diff now look alike. Everything else is verbatim.]
