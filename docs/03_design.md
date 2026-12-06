@@ -1,0 +1,107 @@
+# 03 — Software design and UML (T3)
+
+Editable sources: `docs/diagrams/*.mmd` (Mermaid) and `docs/diagrams/make_wireframes.py` (SVG wireframes). Rendered images are made from these files only.
+
+## 1. Architecture in one paragraph
+
+The site is a **static website generated at build time**. Text lives in three JSON files (`content/kk.json`, `content/ru.json`, `content/en.json`). One dependency-free Node script (`scripts/build.mjs`) validates the three files, fills the page templates from `src/` and writes plain HTML into `dist/`: a language-choice page at `/`, seven pages in each language folder (`/kk/`, `/ru/`, `/en/`) and a `404.html`. `dist/` is uploaded to InfinityFree (File Manager or FTP). The browser needs no server code. A very small script (`app.js`, about 40 lines) adds the contact-address assembly and the copy button; the site is fully readable without it.
+
+![architecture](diagrams/architecture.svg)
+
+## 2. Sitemap
+
+![sitemap](diagrams/sitemap.svg)
+
+Seven pages × three languages + root + 404 = **23 HTML files**. Page slugs are English ASCII in every language (`/kk/education/`), so the language switch is a pure path substitution.
+
+## 3. Navigation and page structure
+
+- **Header / margin column** (desktop): site name, the seven links in a fixed order, the language selector. **Mobile**: name, a "Menu" disclosure (`<details>`, no JavaScript needed), and the language selector, which is always visible, not hidden inside the menu.
+- **Landmarks** on each page: `header`, `nav` (with an accessible name in the page language), `main` (target of the skip link), `footer`. One `h1` per page.
+- The current page is marked with `aria-current="page"`; the current language with `aria-current="true"`.
+- Reading order = visual order. Previous/next links at the end of each content page keep a visitor moving through the seven pages.
+- Every link text says where it goes in the page language; no "click here".
+
+## 4. Language-switching mechanism
+
+1. The language is part of the URL (`/ru/…`), so a page is bookmarkable, indexable and shareable in its language.
+2. The build script computes, for every page, the three equivalent URLs and renders them in the selector. A selector link carries `hreflang` and `lang` attributes (the label of each language is written in that language).
+3. `<link rel="alternate" hreflang="kk|ru|en|x-default">` tags give search engines the same mapping; `x-default` points to `/`.
+4. Nothing is stored. No cookie, no `localStorage`; the root page does not redirect by browser language (a visitor with a Russian browser may still want English).
+5. A missing key in one language stops the build (Validator), so a language can never be "half translated" in the output.
+
+## 5. Storage approach
+
+| Data | Where | Why |
+|---|---|---|
+| page text, labels, messages, metadata | `content/<lang>.json` in git | separate from presentation; one file per language; diffable |
+| layout, colours, motion | `src/site.css` (design tokens as CSS variables) | one stylesheet, no framework |
+| behaviour | `src/app.js` | tiny, no dependencies, CSP-friendly (external file, no inline script) |
+| generated site | `dist/` (not committed; archived per release) | reproducible from source |
+| visitor data | **none** | no forms, no cookies, no analytics |
+
+## 6. Diagrams
+
+### 6.1 Sequence diagram — switching language, and a missing URL
+
+![sequence](diagrams/sequence_language_switch.svg)
+
+### 6.2 Class diagram — build pipeline modules
+
+![class diagram](diagrams/class_build.svg)
+
+## 7. Low-fidelity wireframes
+
+Desktop uses a **left margin column** for name, navigation and language; the content column is about 68 characters wide. The home page's one memorable element is the **route**: a ridge line (inspired by the Alatau ridge above Almaty) that is drawn once when the page loads and passes four waypoints — school, KBTU, now, next. The same four waypoints are a real text list, so nothing depends on the drawing.
+
+| Desktop home | Desktop content page |
+|---|---|
+| ![](diagrams/wireframe_desktop_home.svg) | ![](diagrams/wireframe_desktop_content.svg) |
+
+| Mobile home | Mobile with the menu open |
+|---|---|
+| ![](diagrams/wireframe_mobile_home.svg) | ![](diagrams/wireframe_mobile_menu.svg) |
+
+## 8. Visual design tokens
+
+Chosen for this subject (Almaty, KBTU, mountains), not copied from the reference sites.
+
+| Token | Value | Use |
+|---|---|---|
+| snow | `#F5F8F9` | page background |
+| spruce | `#10303A` | text and headings (contrast on snow ≈ 13:1) |
+| alatau | `#1F5F7F` | links, ridge line (contrast on snow ≈ 6.5:1) |
+| steppe | `#E0A526` | fill of waypoint markers only, never text. It has only 2.05:1 against snow, so every marker also has a 2 px spruce outline (13:1) and the meaning is carried by the text list, not by the colour (WCAG 1.4.11) |
+| scree | `#4F6168` | secondary text (contrast on snow ≥ 5.5:1) |
+| tint | `#D6E4E8` | dividers, subtle surfaces |
+| Headings | **Source Serif 4** SemiBold, self-hosted | Latin + Cyrillic + Kazakh letters verified with fontTools |
+| Text and UI | **Onest** Regular/SemiBold, self-hosted | Latin + Cyrillic + Kazakh letters verified with fontTools |
+| Type scale | 1.250 (major third), base 1.0625 rem, body line-height 1.6 | |
+
+A font that lacks Kazakh letters was rejected: Unbounded was tested and has none of Ә Ғ Қ Ң Ө Ұ Ү Һ І.
+
+## 9. Design decisions and trade-offs
+
+| ID | Decision | Alternatives considered | Why this one | Trade-off accepted |
+|---|---|---|---|---|
+| **D-1** | **Generate one static HTML tree per language** from JSON at build time | (a) one page and JavaScript that swaps text; (b) PHP with a language parameter; (c) a static-site generator package | correct `<html lang>`, title and metadata in the HTML each crawler and screen reader receives; works without JavaScript; fastest; nothing to run on free hosting; Node script has no dependencies | 23 files instead of 7; adding a page means touching a template and three JSON files; needs one build step |
+| **D-2** | **Language in the URL path, same slugs in all languages, nothing stored** | (a) cookie or `localStorage` preference with auto-redirect; (b) `?lang=` query; (c) translated slugs (`/ru/obrazovanie/`) | switching is a simple path swap that can be tested; links can be shared; no storage means nothing to disclose about privacy | a returning visitor must choose again; slugs are English even in Kazakh pages |
+| **D-3** | **No CSS framework and no JavaScript framework** (hand-written CSS with variables, 40-line script) | Bootstrap, Tailwind, Bulma (all allowed by the assignment) | the site is small; page weight under 200 KB; original look (frameworks produce recognisable sites, and the assignment fails similar sites); fewer dependencies to inspect and license | more CSS to write and test by hand; no ready-made components |
+| **D-4** | **Mobile menu as `<details>`/`<summary>`** | JavaScript hamburger with `aria-expanded` | works without JavaScript, keyboard operable and announced by screen readers by default; no script to fail | the open/close animation is limited; styling `summary` needs care on Safari |
+| **D-5** | **No contact form; one e-mail address assembled by script** | form with a server script or a form service | a form needs server code, spam protection, validation and storage of other people's data — all avoidable; no third party; the address is not a ready `mailto:` in the HTML | the visitor needs a mail client or the copy button; a scraper that runs JavaScript can still read the address |
+| **D-6** | **Self-hosted fonts with unicode-range subsets** | Google Fonts CDN; system fonts only | no third-party request (privacy), reliable Kazakh glyphs on every device, small download (only the needed subset loads) | about 60–100 KB of font data per language; one more licence to ship |
+
+## 10. Reused components and licences
+
+| Component | Used for | Where it runs | Licence | Evidence |
+|---|---|---|---|---|
+| Onest (Fontsource 5.3.1) | text font | in the visitor's browser | SIL OFL 1.1 | `assets/fonts/LICENSE-Onest-OFL.txt` |
+| Source Serif 4 (Fontsource 5.3.1) | heading font | in the visitor's browser | SIL OFL 1.1 | `assets/fonts/LICENSE-SourceSerif4-OFL.txt` |
+| Node.js 24 | build script and tests | developer machine | MIT | — |
+| Vitest | unit/content tests | developer machine only | MIT | `docs/05_reuse_licences.md` (generated from `package.json` files) |
+| puppeteer-core | real-browser tests | developer machine only | Apache-2.0 | same |
+| axe-core | accessibility checks | developer machine only | MPL-2.0 | same |
+| Mermaid | diagram rendering for the report | developer machine only | MIT | same |
+| Google Chrome 158 (installed) | test browser | developer machine | not redistributed | — |
+
+No JavaScript, CSS, icon or image library is shipped to visitors. The runtime output contains only own code and the two OFL fonts.

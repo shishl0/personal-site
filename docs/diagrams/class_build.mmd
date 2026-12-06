@@ -1,0 +1,35 @@
+classDiagram
+  direction LR
+  class ContentStore {
+    +load(lang) Content
+    +keys(lang) string[]
+    -readJson(path)
+  }
+  class Validator {
+    +sameKeys(kk, ru, en) Problem[]
+    +noPlaceholders(content) Problem[]
+    +safeLinks(projects) Problem[]
+  }
+  class Renderer {
+    +page(lang, slug, content) Html
+    +root(contents) Html
+    +notFound(contents) Html
+    -head(lang, slug, content) Html
+    -nav(lang, slug, content) Html
+    -switcher(lang, slug) Html
+    -route(content) Html
+  }
+  class SiteWriter {
+    +write(distDir, pages)
+    +copyAssets(distDir)
+    +writeHtaccess(distDir)
+  }
+  class Browser {
+    +app.js : copy button, e-mail assembly
+    +site.css : layout, tokens, motion
+  }
+  ContentStore --> Validator : content for 3 languages
+  ContentStore --> Renderer : content
+  Validator ..> SiteWriter : build stops on problems
+  Renderer --> SiteWriter : html strings
+  SiteWriter --> Browser : dist/ files (static)

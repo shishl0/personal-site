@@ -1,0 +1,20 @@
+sequenceDiagram
+  autonumber
+  actor V as Visitor
+  participant B as Browser
+  participant H as InfinityFree (static files, HTTPS)
+  V->>B: open https://SITE/ru/education/
+  B->>H: GET /ru/education/
+  H-->>B: 200 index.html (lang="ru", title in Russian, hreflang links)
+  B-->>V: page + language selector (ру: current, қаз, eng: links)
+  V->>B: choose "English"
+  Note over B: link href is computed at build time:<br/>same path, other prefix. No script, no cookie, no storage
+  B->>H: GET /en/education/
+  H-->>B: 200 index.html (lang="en", title in English)
+  B-->>V: same page in English, focus at top of page
+  alt URL does not exist
+    V->>B: open /en/educaton/
+    B->>H: GET /en/educaton/
+    H-->>B: 404 + 404.html (three languages)
+    B-->>V: custom page with links to /kk/ /ru/ /en/
+  end

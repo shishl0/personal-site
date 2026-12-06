@@ -1,0 +1,19 @@
+flowchart TD
+  R["/ &nbsp; language choice (index.html)<br/>Қазақша · Русский · English"]
+  R --> KK["/kk/ &nbsp; Бастапқы бет"]
+  R --> RU["/ru/ &nbsp; Главная"]
+  R --> EN["/en/ &nbsp; Home"]
+  subgraph SAME["the same 7 pages exist under /kk/ /ru/ /en/ (identical path after the prefix)"]
+    H["/ &nbsp; home: intro + route"]
+    E["/education/"]
+    S["/subjects/"]
+    I["/interests/"]
+    P["/projects/"]
+    L["/plans/"]
+    C["/contact/ &nbsp; + privacy statement"]
+    H --- E --- S --- I --- P --- L --- C
+  end
+  KK --> SAME
+  RU --> SAME
+  EN --> SAME
+  X["/404.html &nbsp; shown for any missing URL<br/>links to /kk/ /ru/ /en/"]

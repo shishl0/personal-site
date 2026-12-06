@@ -1,0 +1,15 @@
+flowchart LR
+  subgraph Source["Repository (git)"]
+    C["content/kk.json<br/>content/ru.json<br/>content/en.json"]
+    T["src/ templates<br/>site.css · app.js · route.svg"]
+    A["assets/fonts (OFL)"]
+    B["scripts/build.mjs"]
+    Q["tests/ (Vitest, Puppeteer, axe-core)"]
+  end
+  C --> B
+  T --> B
+  A --> B
+  B -->|npm run build| D["dist/<br/>index.html · kk/ ru/ en/ · 404.html<br/>assets/ · .htaccess"]
+  Q -.->|npm test| D
+  D -->|File Manager or FTP| H["InfinityFree<br/>free subdomain + HTTPS"]
+  H --> V["Visitor's browser<br/>desktop or mobile"]
