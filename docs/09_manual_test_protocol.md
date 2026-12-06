@@ -1,8 +1,8 @@
 # 09 — Manual user test with another person (M-01, M-02, M-03)
 
-The assignment asks for manual testing with **at least one person other than the owner**. An AI cannot be that person. This file is the protocol and the record. Until a real person has done the test, the report says "not performed with a human" — nothing is filled in on anyone's behalf.
+The assignment asks for manual testing with **at least one person other than the owner**. An AI cannot be that person. This file is the protocol and the record. The record is filled only with what a real person did and said — nothing is filled in on anyone's behalf.
 
-**Status at submission (6 Dec 2026): NOT PERFORMED with another person.** No human record below is filled in; M-01 to M-04 are "not tested". On the owner's request the assistant (an AI, Claude) walked through the six tasks itself on the public site; that walkthrough is recorded in the section "AI walkthrough" at the end of this file. It is **not a user test**: it was not made by a person other than the owner, it has no human reactions, and it does not replace M-01. The automated checks that cover the same tasks are in `docs/06_traceability.md` (T-05, T-06, T-11, T-12, T-14, T-15, T-16) and on the public site (deployed T-12, T-15); they are not a user test either.
+**Status at submission (6 Dec 2026): M-01 PERFORMED with one person other than the owner ("Tester 1", a friend, on a laptop); M-02, M-03 and M-04 NOT TESTED.** The record below was filled **by the owner from what the tester did and said and was handed to the assistant as text**; the assistant did not watch the test and did not measure the times, so they are the owner's report, not independent measurements. The tester used a laptop, so the phone menu (task 6 as written, AC-10) and a real phone (M-02) were **not** tested by a person; the phone menu was only walked through by the assistant (last section, not a user test). The automated checks that cover the same tasks are in `docs/06_traceability.md` and on the public site (deployed T-12, T-15); they are not a user test.
 
 ## Rules for the tester (read aloud, 30 seconds)
 
@@ -31,31 +31,46 @@ After the tasks ask three questions and write the answers down in the tester's w
 2. Did any letter look wrong or missing (Kazakh letters such as Ә, Қ, Ү, Ө)?
 3. Would you change anything?
 
-## Record (to be filled by the owner during the test)
+## Record (filled by the owner, 6 Dec 2026)
 
 | Field | Value |
 |---|---|
-| Date, time | |
-| Tester | Tester 1 (anonymous), age group: |
-| Device / OS / browser / screen width | |
-| Language chosen first | |
-| Task 1 — time, wrong clicks, result | |
-| Task 2 — time, wrong clicks, result | |
-| Task 3 — time, wrong clicks, result | |
-| Task 4 — time, wrong clicks, result | |
-| Task 5 — time, wrong clicks, result | |
-| Task 6 (phone) — time, wrong clicks, result | |
-| Answers to questions 1–3 | |
-| Defects found (what, where, severity) | |
-| Corrections made (commit) | |
+| Date, time | 6 Dec 2026, evening, **after the site went online at about 20:05** (the owner chose "today after 20:10"; the exact time was not written down — the first note said "~17:40", which cannot be right because the site did not exist then, and was corrected by the owner) |
+| Tester | Tester 1 (anonymous), age group 20–25 (exact age withheld on purpose) |
+| Device / OS / browser / screen width | laptop / Windows 11 / Google Chrome / 1920 × 1080 |
+| Language chosen first | Russian |
+| Task 1 — time, wrong clicks, result | 3 s, 0, done |
+| Task 2 — time, wrong clicks, result | 4 s, 0, done (major and year found) |
+| Task 3 — time, wrong clicks, result | 2 s, 0, done |
+| Task 4 — time, wrong clicks, result | 5 s, 0, done |
+| Task 5 — time, wrong clicks, result | 3 s, 0, done |
+| Task 6 (phone) — time, wrong clicks, result | 3 s, 0, done — **on the laptop's side navigation, not on the phone menu** (so this is not the AC-10 phone-menu check) |
+| Answers to questions 1–3 | see below, in the tester's words (translated from Russian) |
+| Defects found (what, where, severity) | D-M1, see below |
+| Corrections made (commit) | none (the one defect comes from the free host; the two suggestions contradict earlier decisions of the owner) |
+
+**NFR-03 (each task ≤ 60 s, ≤ 1 wrong click):** met in this one test: longest task 5 s, no wrong click, six of six done. One tester on one laptop is a small sample and says nothing about phones or slow connections.
+
+**The tester's answers, translated from Russian** (the original text as received is saved unchanged in `evidence/manual_test/M-01_record_as_received_ru.txt`):
+1. *Anything confusing, slow or hard to read?* "No, everything reads fine. The font is large, the contrast is fine. The menu is visible at once at the top, all items are clear. The only thing: on the first visit a page of the host, InfinityFree, flashes for a second and then your site comes. If you did not know, you could think the site is broken." (On a 1920 px screen the navigation is the column **on the left**, not at the top; recorded in the tester's words.)
+2. *Any wrong or missing letters (Ә, Қ, Ү, Ө)?* "No, everything is there. I switched to Kazakh: Қ, ә, Ө, ү, Ұ, Ғ, Ң — all letters visible, no boxes, nothing missing."
+3. *What would you change?* "The site works, I found everything fast. If I nitpick, it would be nicer with a photo or some visual on the home page, now it is pure text. On the contact page there is only GitHub; maybe add Telegram or e-mail. As for navigation, no problems at all, it is intuitive."
+
+**What was done with the findings**
+
+| ID | Finding | Severity | Decision |
+|---|---|---|---|
+| D-M1 | on a first visit the host's own check page (a script page of InfinityFree) shows for about a second before the site, so the site can look broken | medium for a first-time visitor, low otherwise | **not fixable on the free plan**; this is deviation D-01 / D-02, now confirmed by a person and not only by tools. Listed in the limitations of `04_Demo.txt` and `docs/08_deployment.md` (H-1). A paid host or a custom domain would remove it |
+| S-M1 | add a photo or a visual to the home page | suggestion | **not done**: the owner decided that no photograph is published (`docs/02`, "no photo"); the home page already has the drawn route |
+| S-M2 | add Telegram or e-mail as contact | suggestion | **not done**: the owner decided "only GitHub" (`docs/02`, change C-03) so that no private contact detail is published |
 
 ## M-02 and M-03 (own devices)
 
 | Check | Done? | Device and browser | Result |
 |---|---|---|---|
-| M-02 real phone: layout, menu, no sideways scrolling, Kazakh letters | | | |
-| M-03 second browser (Safari or Firefox): all three languages open and look right | | | |
-| M-04 NFR-02 checklist: keyboard-only pass (Tab order, visible focus, skip link, menu with Enter and Space) on the home, a list page and the contact page; 400 % browser zoom; text enlarged to 200 % (automated by T-13); screen reader in one language if available | | | |
+| M-02 real phone: layout, menu, no sideways scrolling, Kazakh letters | **no — not tested** | the tester used a laptop; the phone layout was only checked in Chrome's phone-size window by the automated tests and by the assistant | — |
+| M-03 second browser (Safari or Firefox): all three languages open and look right | **no — not tested** | Chrome only (the tester used Chrome on Windows 11 and the tests use Chrome on macOS) | — |
+| M-04 NFR-02 checklist: keyboard-only pass (Tab order, visible focus, skip link, menu with Enter and Space) on the home, a list page and the contact page; 400 % browser zoom; text enlarged to 200 % (automated by T-13); screen reader in one language if available | **no — not tested** | — | — |
 
 If a check is not done, the report states "not tested".
 

@@ -9,7 +9,7 @@
 | Released version | tag `v1.0`, commit `78f648c2094aefb83bdb4b6fdd5dfa8e22f382fd` (the build that was uploaded) |
 | Final commit of the repository at submission | the commit tagged `submission`; its id is written in `04_Demo.txt` (after the release commit only documents, tests of the public site, tools and evidence were added; see `docs/08_deployment.md`) |
 | Launch date | 6 December 2026 |
-| Manual test with another person (M-01) | status is recorded in part 09 of this report; if it says "not performed", it was not performed |
+| Manual test with another person (M-01) | done on 6 Dec 2026 with one friend on a laptop (all six tasks done, no wrong click); M-02 phone, M-03 second browser and M-04 accessibility checklist are **not tested** — see part 09 |
 | Vibe-coding platform | Claude Code in the Claude desktop app, model Claude Sonnet 5.5 |
 | Hosting | InfinityFree, free plan, free subdomain over HTTPS |
 | Other files of the submission | `02_` repository link (above), `03_AI_Evidence.pdf`, `04_Demo.txt` |

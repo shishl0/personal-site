@@ -86,7 +86,7 @@ Raw output: `evidence/live/headers.txt` (made by `tools/live_headers.mjs` in rea
 | Fonts | `font/woff2`, `Cache-Control: public, max-age=31536000, immutable`, CSP and nosniff present |
 | Unknown URL `/zzz-does-not-exist` and nested `/kk/nothing/here` | status **404** with the site's own styled page (also T-17 on `/zzz` and `/ru/education/zzz`) |
 | `/assets/` (directory listing?) | **no listing**: the host answers 403 and shows its own error page at `errors.infinityfree.net` (a page of the host, not of the site) |
-| Cookies | one cookie, `__test`, set by the host's script, readable by JavaScript, not `Secure`, about one hour — deviation **D-01** (`docs/01_requirements.md` §8). The site's own files set none (T-22 fifth test allows only this name, `ALLOWED_HOST_COOKIES=__test`) |
+| Cookies | one cookie, `__test`, set by the host's script, readable by JavaScript, not `Secure`, about six hours (measured: 6.00 h) — deviation **D-01** (`docs/01_requirements.md` §8). The site's own files set none (T-22 fifth test allows only this name, `ALLOWED_HOST_COOKIES=__test`) |
 | Requests of a first visit | 8 to 12 requests of the site + 2 of the host's browser check; none to another origin (T-10) — deviation **D-02** |
 | Server banner | `server: openresty` (the host's front end); no other identifying header was recorded (`tools/live_headers.mjs` lists only the headers named in its script, so the absence of others is not proved) |
 | Crawlers and link previews | not tested (not required); the host's browser check blocks command-line clients (`curl` gets an empty reply), which is why every live check uses real Chrome |
