@@ -4,7 +4,7 @@ Editable sources: `docs/diagrams/*.mmd` (Mermaid) and `docs/diagrams/make_wirefr
 
 ## 1. Architecture in one paragraph
 
-The site is a **static website generated at build time**. Text lives in three JSON files (`content/kk.json`, `content/ru.json`, `content/en.json`). One dependency-free Node script (`scripts/build.mjs`) validates the three files, fills the page templates from `src/` and writes plain HTML into `dist/`: a language-choice page at `/`, seven pages in each language folder (`/kk/`, `/ru/`, `/en/`) and a `404.html`. `dist/` is uploaded to InfinityFree (File Manager or FTP). The browser needs no server code. A very small script (`app.js`, about 40 lines) adds the contact-address assembly and the copy button; the site is fully readable without it.
+The site is a **static website generated at build time**. Text lives in three JSON files (`content/kk.json`, `content/ru.json`, `content/en.json`). One dependency-free Node script (`scripts/build.mjs`) validates the three files, fills the page templates from `src/` and writes plain HTML into `dist/`: a language-choice page at `/`, seven pages in each language folder (`/kk/`, `/ru/`, `/en/`) and a `404.html`. `dist/` is uploaded to InfinityFree (File Manager or FTP). The browser needs no server code. **The site ships no JavaScript at all** (change C-03: the first generated version had a 40-line script for a contact e-mail and a copy button; the owner publishes only a GitHub contact, so the script was removed).
 
 ![architecture](diagrams/architecture.svg)
 
@@ -36,7 +36,7 @@ Seven pages × three languages + root + 404 = **23 HTML files**. Page slugs are 
 |---|---|---|
 | page text, labels, messages, metadata | `content/<lang>.json` in git | separate from presentation; one file per language; diffable |
 | layout, colours, motion | `src/site.css` (design tokens as CSS variables) | one stylesheet, no framework |
-| behaviour | `src/app.js` | tiny, no dependencies, CSP-friendly (external file, no inline script) |
+| behaviour | none: links, `<details>` and CSS only | nothing to fail, nothing for the CSP to allow |
 | generated site | `dist/` (not committed; archived per release) | reproducible from source |
 | visitor data | **none** | no forms, no cookies, no analytics |
 
@@ -86,9 +86,9 @@ A font that lacks Kazakh letters was rejected: Unbounded was tested and has none
 |---|---|---|---|---|
 | **D-1** | **Generate one static HTML tree per language** from JSON at build time | (a) one page and JavaScript that swaps text; (b) PHP with a language parameter; (c) a static-site generator package | correct `<html lang>`, title and metadata in the HTML each crawler and screen reader receives; works without JavaScript; fastest; nothing to run on free hosting; Node script has no dependencies | 23 files instead of 7; adding a page means touching a template and three JSON files; needs one build step |
 | **D-2** | **Language in the URL path, same slugs in all languages, nothing stored** | (a) cookie or `localStorage` preference with auto-redirect; (b) `?lang=` query; (c) translated slugs (`/ru/obrazovanie/`) | switching is a simple path swap that can be tested; links can be shared; no storage means nothing to disclose about privacy | a returning visitor must choose again; slugs are English even in Kazakh pages |
-| **D-3** | **No CSS framework and no JavaScript framework** (hand-written CSS with variables, 40-line script) | Bootstrap, Tailwind, Bulma (all allowed by the assignment) | the site is small; page weight under 200 KB; original look (frameworks produce recognisable sites, and the assignment fails similar sites); fewer dependencies to inspect and license | more CSS to write and test by hand; no ready-made components |
+| **D-3** | **No CSS framework and no JavaScript at all** (hand-written CSS with variables) | Bootstrap, Tailwind, Bulma (all allowed by the assignment) | the site is small; page weight under 200 KB; original look (frameworks produce recognisable sites, and the assignment fails similar sites); fewer dependencies to inspect and license | more CSS to write and test by hand; no ready-made components |
 | **D-4** | **Mobile menu as `<details>`/`<summary>`** | JavaScript hamburger with `aria-expanded` | works without JavaScript, keyboard operable and announced by screen readers by default; no script to fail | the open/close animation is limited; styling `summary` needs care on Safari |
-| **D-5** | **No contact form; one e-mail address assembled by script** | form with a server script or a form service | a form needs server code, spam protection, validation and storage of other people's data — all avoidable; no third party; the address is not a ready `mailto:` in the HTML | the visitor needs a mail client or the copy button; a scraper that runs JavaScript can still read the address |
+| **D-5** | **No contact form and no e-mail address: GitHub profile and the issue tracker of the site's repository as the only contact** (changed from "e-mail assembled by script" after the owner's answer) | form with a server script or a form service; e-mail address assembled by script (the first generated version) | a form needs server code, spam protection, validation and storage of other people's data; an e-mail address attracts scrapers and the owner did not want to publish one; GitHub needs no code on the site | a visitor needs a GitHub account to write; messages in issues are public |
 | **D-6** | **Self-hosted fonts with unicode-range subsets** | Google Fonts CDN; system fonts only | no third-party request (privacy), reliable Kazakh glyphs on every device, small download (only the needed subset loads) | about 60–100 KB of font data per language; one more licence to ship |
 
 ## 10. Reused components and licences

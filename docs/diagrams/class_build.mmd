@@ -8,7 +8,7 @@ classDiagram
   class Validator {
     +sameKeys(kk, ru, en) Problem[]
     +noPlaceholders(content) Problem[]
-    +safeLinks(projects) Problem[]
+    +safeLinks(projects, contact) Problem[]
   }
   class Renderer {
     +page(lang, slug, content) Html
@@ -25,8 +25,8 @@ classDiagram
     +writeHtaccess(distDir)
   }
   class Browser {
-    +app.js : copy button, e-mail assembly
     +site.css : layout, tokens, motion
+    +no JavaScript
   }
   ContentStore --> Validator : content for 3 languages
   ContentStore --> Renderer : content

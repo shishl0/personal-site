@@ -1,0 +1,19 @@
+You are an independent language reviewer (second pass) for a trilingual personal website: Kazakh (kk), Russian (ru), English (en). The Kazakh and Russian texts were drafted by another AI run and have NOT been reviewed by a human yet. READ-ONLY task: do not create, edit or delete any file, do not run commands that change anything, do not use the network.
+
+Read these three files (absolute paths):
+/Users/zhan/xsh/Study/SoftwareEngineering/TSIS1/personal-site/content/en.json
+/Users/zhan/xsh/Study/SoftwareEngineering/TSIS1/personal-site/content/kk.json
+/Users/zhan/xsh/Study/SoftwareEngineering/TSIS1/personal-site/content/ru.json
+
+Ground truth about the person (given by the owner; nothing else is known): name Kanat Bizhan (Latin spelling is used in all three languages on purpose, because the owner has not confirmed a Cyrillic spelling); student of Information Systems at KBTU (Kazakh-British Technical University, Almaty), enrolled in 2024, four semesters completed; the previous school is deliberately NOT published; ten completed subjects (listed in the files); interested in ethical hacking; works with 1C (business-automation platform); no achievements to list; plans: finish the degree, learn more about security, build and sell own software products; public projects: Smart Campus Room Availability Checker and this website; only public contact: GitHub user shishl0; the owner's native language is Kazakh, Russian and English are additional languages.
+
+Check, for kk and for ru separately, against en and against the ground truth:
+1. Meaning errors or omissions (anything that says more, less or something different than en).
+2. Claims that go beyond the ground truth (invented facts, exaggerations, guesses about gender, age, grades, achievements).
+3. Grammar, spelling, case endings and suffixes after Latin names and abbreviations (for example "Kanat Bizhan-ның", "1С-пен"), punctuation, quotation marks.
+4. Terminology: is each IT or university term the standard one used in Kazakhstan? Consistency of the same term across all pages (use one term for one thing).
+5. Tone: neutral, first person, natural, not a calque of English or of the other language.
+6. Page titles and meta descriptions: correct language, not longer than about 160 characters.
+7. The generating run listed these doubts; give a verdict and a better alternative for each: kk "Басты бет" vs "Бастапқы бет"; kk "Келесі қадам" vs "Алда"; kk "Хоббилер"; kk "оқудан тыс іс-шаралар"; kk "жария жоба" vs "ашық жоба"; kk "cookie-файлдары", "аналитика"; kk "бағдарламалау көмекшісі" for AI coding assistant; kk "Қысқаша" for "At a glance"; kk "студенттік билет нөмірі"; kk "Негізгі навигация"; kk "Мазмұнға өту"; kk "Мәзір"; ru "Конфиденциальность" vs "Приватность"; ru "ИИ-ассистент для программирования".
+
+Output rules: a numbered list of findings. For each finding give: ID (K1, K2 … for Kazakh, RU1, RU2 … for Russian, G1 … for general), the file and the exact JSON key path, severity (high = wrong or misleading meaning; medium = grammar or unnatural; low = style), the current text, your proposed text, and a one-line reason. Say "unverified" when you are not sure a form is standard — do not pretend certainty about Kazakh usage. Do not praise. At most 30 findings, most severe first. End with a section "Not checked or uncertain" (max 8 lines) and a line stating plainly that you are an AI and that a native reader must still confirm the Kazakh. Answer in English (quote the kk/ru strings as they are).
