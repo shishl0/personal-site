@@ -35,7 +35,7 @@ The reviewer was told what the project forbids on purpose (JavaScript, forms, an
 
 ## Check after the fixes
 
-The full suite was run again after all changes; the result is in `evidence/results/` and in `docs/06_traceability.md`. The effect of F2 was checked separately by running T-01, T-04 and T-20 once with `SITE_URL` exported and once without.
+The full suite was run again after all changes (6 Dec 2026, 18:38–18:42, real Chrome): **77 tests, 63 passed, 1 failed, 13 skipped** (the 13 are the checks against the public site, which need `BASE_URL`). The one failure is T-23, the owner's confirmation of the texts, which stays red until the owner has read the texts and confirmed them. Before the fixes the suite had 72 tests; the five added ones (77 − 72) are the enlarged-text test of T-13 (F4), T-28 (F3), the two tests of T-29 (F5, F7, F12) and the second T-07 test, a positive control for the detector (F9). The main T-07 test was only renamed because its scope grew (F9). The result file is `evidence/results/vitest-local.json`. The effect of F2 was checked in the same run: the tests start the build with the environment of the test process, which has `SITE_URL` empty, so the release build with a real address is still to be run against `dist/` in the deployment step (`docs/08_deployment.md`).
 
 ## What the exchange did not cover
 
