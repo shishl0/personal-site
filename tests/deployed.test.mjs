@@ -35,8 +35,16 @@ describe.skipIf(!BASE)('T-22 deployed site', () => {
     await browser?.close();
   });
 
-  async function eachPath(viewport, paths, fn) {
+  // The host answers pages with "Cache-Control: no-cache", so a second visit in the same browser is a conditional request that the
+  // host answers with 304 (no body, no content-type). The checks below want the real answer, so the HTTP cache is switched off.
+  async function livePage(viewport) {
     const page = await newPage(browser, viewport);
+    await page.setCacheEnabled(false);
+    return page;
+  }
+
+  async function eachPath(viewport, paths, fn) {
+    const page = await livePage(viewport);
     const problems = [];
     try {
       for (const path of paths) {
@@ -73,15 +81,18 @@ describe.skipIf(!BASE)('T-22 deployed site', () => {
 
   it('T-22 http:// redirects to https:// [AC-27]', async () => {
     const httpUrl = `http://${new URL(BASE).host}/`;
-    const page = await newPage(browser, DESKTOP);
+    const page = await livePage(DESKTOP);
+    // The host's browser check may reload the page once more (to ?i=1), so the redirect is looked for in the FIRST answer to the
+    // http:// request, not in the request chain of the last page.
+    const documents = [];
+    page.on('response', (r) => { if (r.request().resourceType() === 'document') documents.push({ status: r.status(), url: r.url(), location: r.headers().location || '' }); });
     try {
-      const response = await page.goto(httpUrl, { waitUntil: 'load', timeout: 30000 });
-      const chain = response.request().redirectChain();
+      await page.goto(httpUrl, { waitUntil: 'load', timeout: 60000 });
       expect(new URL(page.url()).protocol, `${httpUrl} ended on ${page.url()}`).toBe('https:');
-      expect(chain.length, 'a redirect must be visible in the request chain').toBeGreaterThan(0);
-      const first = chain[0].response();
-      expect([301, 302, 307, 308], `first hop status ${first?.status()}`).toContain(first?.status());
-      expect(first?.headers().location || '', 'Location of the first hop').toMatch(/^https:\/\//);
+      const first = documents[0];
+      expect(first?.url, 'the first answer must be to the http:// address').toBe(httpUrl);
+      expect([301, 302, 307, 308], `first hop status ${first?.status}`).toContain(first?.status);
+      expect(first?.location || '', 'Location of the first hop').toMatch(/^https:\/\//);
     } finally {
       await page.close();
     }
@@ -89,10 +100,10 @@ describe.skipIf(!BASE)('T-22 deployed site', () => {
 
   it('T-22 all 23 URLs return status 200 [AC-25]', async () => {
     const problems = [];
-    const page = await newPage(browser, DESKTOP);
+    const page = await livePage(DESKTOP);
     try {
       for (const path of ALL_PATHS) {
-        const response = await page.goto(`${BASE}${path}`, { waitUntil: 'load', timeout: 30000 });
+        const response = await page.goto(`${BASE}${path}`, { waitUntil: 'load', timeout: 60000 });
         if (response.status() !== 200) problems.push(`${path}: status ${response.status()}`);
         const title = await page.title();
         if (!title) problems.push(`${path}: empty title (a host security page instead of the site?)`);
@@ -107,10 +118,10 @@ describe.skipIf(!BASE)('T-22 deployed site', () => {
     const wanted = securityHeadersFrom(join(ROOT, 'src', 'htaccess.txt'));
     expect(Object.keys(wanted).length, 'headers parsed from src/htaccess.txt').toBeGreaterThanOrEqual(4);
     const problems = [];
-    const page = await newPage(browser, DESKTOP);
+    const page = await livePage(DESKTOP);
     try {
       for (const path of ['/', '/en/', '/kk/contact/', '/zzz']) {
-        const response = await page.goto(`${BASE}${path}`, { waitUntil: 'load', timeout: 30000 });
+        const response = await page.goto(`${BASE}${path}`, { waitUntil: 'load', timeout: 60000 });
         const headers = response.headers();
         for (const [name, value] of Object.entries(wanted)) {
           if ((headers[name.toLowerCase()] || '') !== value) problems.push(`${path} (status ${response.status()}): header ${name} is "${headers[name.toLowerCase()] || ''}", expected "${value}"`);
@@ -119,7 +130,7 @@ describe.skipIf(!BASE)('T-22 deployed site', () => {
         if (!/utf-8/i.test(headers['content-type'] || '')) problems.push(`${path}: content-type does not name utf-8 (${headers['content-type']})`);
       }
       // assets are fetched from inside a loaded page (navigating to a font file would start a download)
-      await page.goto(`${BASE}/en/`, { waitUntil: 'load', timeout: 30000 });
+      await page.goto(`${BASE}/en/`, { waitUntil: 'load', timeout: 60000 });
       for (const [path, type] of [['/assets/site.css', /^text\/css/], ['/assets/favicon.svg', /^image\/svg\+xml/], ['/assets/fonts/onest-latin-400-normal.woff2', /font\/woff2|application\/font-woff2/]]) {
         const r = await page.evaluate(async (u) => { const x = await fetch(u, { cache: 'no-store' }); return { status: x.status, headers: Object.fromEntries(x.headers) }; }, `${BASE}${path}`);
         if (r.status !== 200) problems.push(`${path}: status ${r.status}`);
@@ -142,7 +153,7 @@ describe.skipIf(!BASE)('T-22 deployed site', () => {
       const page = await newPage(ctx, DESKTOP);
       const origin = new URL(BASE).origin;
       page.on('request', (r) => { if (/^https?:/.test(r.url()) && new URL(r.url()).origin !== origin) problems.push(`request leaves the origin: ${r.url()}`); });
-      const rootResponse = await page.goto(`${BASE}/`, { waitUntil: 'load', timeout: 30000 });
+      const rootResponse = await page.goto(`${BASE}/`, { waitUntil: 'load', timeout: 60000 });
       if (rootResponse.request().redirectChain().length) problems.push('/ redirected');
       if (new URL(page.url()).pathname !== '/') problems.push(`/ ended on ${page.url()}`);
       for (const path of [...ALL_PATHS, '/zzz']) {
@@ -170,14 +181,21 @@ describe.skipIf(!BASE)('T-22 deployed site', () => {
     expectNone(problems);
   });
 
-  it('T-10 (deployed) each page loaded cold transfers at most 200 KB in at most 12 requests, all to its own origin [AC-26,AC-28]', async () => {
+  it('T-10 (deployed) each page loaded cold transfers at most 200 KB; the site itself makes at most 12 requests, all to its own origin; the host adds at most 2 [AC-26,AC-28]', async () => {
+    // The free host runs a browser check on the first visit of a browser: it answers the page with a small script page, loads
+    // its own /aes.js, and reloads the page as ?i=1 (deviation D-01/D-02 in docs/01). Those requests are not requests of the site;
+    // they are counted separately, and at most these two (the script and the extra page request) are accepted.
     const problems = [];
     const summary = [];
     for (const path of ALL_PATHS) {
       const m = await measurePage(browser, `${BASE}${path}`);
-      summary.push(`${path}: ${kb(m.bytes)} in ${m.requests.length} requests`);
+      const paths = m.requests.map((u) => new URL(u));
+      const hostCheck = paths.filter((u) => u.pathname === '/aes.js' || (u.search === '' && paths.some((v) => v.pathname === u.pathname && v.search === '?i=1')));
+      const own = m.requests.length - hostCheck.length;
+      summary.push(`${path}: ${kb(m.bytes)} in ${m.requests.length} requests (${own} of the site + ${hostCheck.length} of the host's browser check)`);
       if (m.bytes > WEIGHT_LIMIT) problems.push(`${path}: ${kb(m.bytes)} transferred, limit ${kb(WEIGHT_LIMIT)}`);
-      if (m.requests.length > REQUEST_LIMIT) problems.push(`${path}: ${m.requests.length} requests, limit ${REQUEST_LIMIT}`);
+      if (own > REQUEST_LIMIT) problems.push(`${path}: ${own} requests of the site, limit ${REQUEST_LIMIT}`);
+      if (hostCheck.length > 2) problems.push(`${path}: ${hostCheck.length} requests of the host's browser check, at most 2 are explained`);
       if (m.foreign.length) problems.push(`${path}: requests to another origin: ${m.foreign.join(', ')}`);
     }
     console.log(`T-10 (deployed) measurements:\n  ${summary.join('\n  ')}`);
@@ -217,7 +235,7 @@ describe.skipIf(!BASE)('T-22 deployed site', () => {
   });
 
   it('T-21 (deployed) Kazakh letters are drawn with Onest or Source Serif 4 on the kk pages [NFR-08]', async () => {
-    const page = await newPage(browser, DESKTOP);
+    const page = await livePage(DESKTOP);
     const problems = [];
     try {
       for (const path of mostKazakhPages().paths) problems.push(...(await glyphProblems(page, BASE, path)));

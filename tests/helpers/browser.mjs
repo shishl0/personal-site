@@ -22,7 +22,7 @@ export async function newPage(browserOrContext, viewport = DESKTOP) {
  * until the network has been quiet for 500 ms (used where every request must be counted). Returns the main response.
  */
 export async function open(page, url, { idle = false } = {}) {
-  const response = await page.goto(url, { waitUntil: idle ? 'networkidle0' : 'load', timeout: 30000 });
+  const response = await page.goto(url, { waitUntil: idle ? 'networkidle0' : 'load', timeout: 60000 });   // 60 s: the free host is slow at times
   await page.evaluate(() => document.fonts.ready);
   return response;
 }

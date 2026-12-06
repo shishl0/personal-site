@@ -1,6 +1,6 @@
 // Generates docs/06_traceability.md from (a) the acceptance criteria in docs/01_requirements.md,
 // (b) the test plan in docs/04_test_plan.md and (c) a real vitest JSON report.
-// Usage: node scripts/traceability.mjs [evidence/results/vitest-local.json] [evidence/results/vitest-deployed.json]
+// Usage: node scripts/traceability.mjs [evidence/results/vitest-local.json] [evidence/results/deployed-vitest.json]   (a report whose file name contains "deployed" is shown as the deployed run)
 // Test titles must look like: "T-05 language selector ... [AC-03,AC-04]".
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
@@ -31,6 +31,11 @@ for (const f of reportFiles) {
       results.push({ id: m[1], acs: tag ? tag[1].split(',').map((s) => s.trim()) : [], title: a.title, status: a.status, file: file.name.split('/').slice(-1)[0], run: f.includes('deployed') ? 'deployed' : 'local' });
     }
   }
+}
+// A check that is skipped in the local run (it needs the public address) and has really run in the deployed report is counted once, with its real result.
+{
+  const ran = new Set(results.filter((r) => r.status !== 'skipped' && r.status !== 'pending').map((r) => r.title));
+  for (let i = results.length - 1; i >= 0; i -= 1) if ((results[i].status === 'skipped' || results[i].status === 'pending') && ran.has(results[i].title)) results.splice(i, 1);
 }
 const mark = (rs) => (rs.length === 0 ? 'NOT RUN' : rs.some((r) => r.status === 'failed') ? 'FAIL' : rs.every((r) => r.status === 'passed') ? 'PASS' : rs.some((r) => r.status === 'passed') ? 'PARTIAL' : 'SKIPPED');
 const short = (s, n = 150) => (s.length > n ? `${s.slice(0, n - 1)}…` : s).replace(/\|/g, '/');
