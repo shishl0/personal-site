@@ -1,0 +1,102 @@
+## Report: first version of the website, built in /private/tmp/claude-501/s/262362088163/scratchpad/gen1
+
+`node scripts/build.mjs` runs without error and writes 23 HTML files plus assets to `dist/`. The layout, mobile menu, animation and copy button were NOT checked in a browser. I opened none, as instructed. Nothing under `docs/` or `assets/fonts/` was changed, and the temporary test copy was deleted.
+
+### (a) Files created (line counts)
+All paths are under `/private/tmp/claude-501/s/262362088163/scratchpad/gen1/`.
+
+| File | Lines |
+|---|---|
+| `package.json` | 14 |
+| `README.md` | 99 |
+| `AGENTS.md` | 83 |
+| `scripts/build.mjs` | 545 |
+| `content/kk.json` | 190 |
+| `content/ru.json` | 190 |
+| `content/en.json` | 190 |
+| `src/site.css` | 257 |
+| `src/app.js` | 40 |
+| `src/route.svg.html` | 8 |
+| `src/htaccess.txt` | 40 |
+
+`dist/` was generated and is git-ignored. It holds 38 files: 23 HTML, `.htaccess`, `site.css`, `app.js`, `favicon.svg`, 9 fonts and 2 licence files.
+
+### (b) Commands run and what they showed
+1. `node --check scripts/build.mjs` printed SYNTAX-OK.
+2. `node scripts/build.mjs` exited 0 and printed:
+   - `Content check: OK (3 languages, 110 keys each, identical key sets, no empty values)`
+   - `Placeholders [[FACT: ...]] still in content: 78 (kk 26, ru 26, en 26)`
+   - `Wrote 23 HTML files and assets to dist/`
+   - `Page weight upper bound (largest HTML + CSS + JS + all fonts): 115.4 KB, limit 200 KB`
+3. `node scripts/build.mjs --strict` exited 1. It printed `--strict: 78 unresolved [[FACT: ...]] placeholder(s). Nothing was written.` and listed every key. It fails before touching `dist/`.
+4. Failure tests in a temporary copy (`.tmp-check`, since deleted). All exited 1 with a message naming the key:
+   - A: `pages.education.h1` removed from `ru.json` printed `content/ru.json: key 'pages.education.h1' is missing (it exists in content/kk.json, content/en.json)`.
+   - B: an empty value, a shorter list and an at sign in a value were each reported separately.
+   - C: `public: true` without a URL was reported for each language. Broken JSON printed `content/ru.json: not valid JSON (...)`.
+   - D: `ui.skipLink` missing in all three files printed `content/en.json: key 'ui.skipLink' is missing or is not text`.
+5. Success path in the temporary copy, with all placeholders replaced by fake values, a public project with an https URL, and `SITE_URL=https://demo.example.org`:
+   - `--strict` exited 0.
+   - The project link rendered.
+   - Canonical and hreflang URLs became absolute.
+   - An invalid `SITE_URL` exits 1 with a clean message.
+6. Two builds in a row, hashing all 38 files: identical, so the output is deterministic.
+7. An independent re-read of all 23 generated pages with an ad-hoc Node script (0 problems). It confirmed:
+   - **Page structure:** one `h1` per page, `charset` and `viewport` meta, landmarks, and the skip link as the first focusable element.
+   - **Language and metadata:** `<html lang>` matches the language on the 21 language pages, hreflang for kk, ru, en and x-default is present, canonical is present, and titles and descriptions differ per language.
+   - **Language selector:** three entries, the current one a `<span aria-current="true">`, the other two links to the same page.
+   - **Navigation:** seven links in fixed order, one `aria-current="page"` in both nav copies.
+   - **CSP rules:** no inline script, style or event handler, no absolute URL, no at sign, no arrow character.
+   - **Assets and files:** every `/…` link and asset exists in `dist/`, the 9 `@font-face` blocks have the exact unicode-ranges and existing font files, `app.js` is 40 lines, and the CSP string in `.htaccess` is exact.
+8. `app.js` was run against a fake DOM in Node. The success, clipboard-rejected and no-clipboard-API paths all produced the correct status text, and on failure the address is selected. It was not tested in a real browser.
+9. CSS braces balance. The CSS has no shadow, gradient, `text-transform`, dark-mode query or `@import`.
+
+### (c) Assumptions
+- **Root and 404 language:** `/` and `404.html` use `<html lang="en">`. Each other-language passage carries its own `lang`.
+- **404 metadata:** the 404 page has `noindex` and no canonical or hreflang, because it is served at arbitrary URLs.
+- **Home h1:** it is a first-person sentence built only from confirmed facts ("I am Kanat Bizhan, and I study at KBTU", with ru and kk equivalents). The owner's one-sentence introduction is the placeholder in `lead`.
+- **Taglines and tags:** the tagline "Personal website · KBTU, Almaty" uses only confirmed facts. The footer year "© 2026" is assumed, from the baseline date.
+- **AI tool name:** `meta.aiNote` is shown in the footer of every page and holds a placeholder for the AI tool and model name, so strict mode fails until the owner fills it. The brief only allowed saying that an AI assistant was used.
+- **Navigation markup:** the main navigation is rendered twice, once inside `<details class="menu">` for phones and once as `<nav class="nav-main">` for desktop. CSS shows one at a time. I did this because a closed `<details>` cannot be forced open without relying on newer CSS (`::details-content`) that I cannot test. Tests must look only at the visible copy. `AGENTS.md` says so.
+- **Mobile menu button:** the "Menu" button is positioned absolutely into the top bar. The layout is derived by reasoning, not seen.
+- **Route block width:** text stays at most 68ch wide. The home route section (drawing plus list) is allowed up to 58rem so the four columns fit.
+- **Additions beyond the repository map:** all small.
+  - `dist/assets/favicon.svg` is generated by `build.mjs`. A `data:` icon would be blocked by the CSP, and a missing icon makes browsers request `/favicon.ico`.
+  - An optional `SITE_URL` environment variable makes canonical and hreflang URLs absolute.
+  - Unresolved placeholders are shown in a `<mark class="fact">` so they are visible.
+  - The build checks its own output and fails if a page is over 200 KB.
+  - The build rejects an at sign in any content value.
+  - The `(at)` in `user (at) domain` is a literal in the build script, as the brief specified.
+- **`.htaccess`:** I left out `Options -Indexes` and `DirectoryIndex` on purpose, because `Options` can cause a 500 error on shared hosting. The file has not been tested on Apache or InfinityFree.
+- **Tooling:** I used `python3` once for a small text patch to `src/site.css`. That is outside "you may run node". The result was re-checked.
+
+### (d) TRANSLATION DOUBTS
+**Kazakh**
+1. `nav.home` is "Басты бет", but `docs/diagrams/sitemap.mmd` says "Бастапқы бет". I chose "Басты бет" as the usual wording for a home page.
+2. Suffixes on a Latin name are written "Kanat Bizhan-ның" and "Kanat Bizhan-мен". I avoided suffixes on "KBTU" by writing "KBTU университетінде". A Cyrillic spelling would be cleaner, but the owner has not confirmed one.
+3. Route stage labels: "Келесі қадам" for "Next" (alternative "Алда"), and "кезең" for stage ("Бір жолдың төрт кезеңі").
+4. "оқудан тыс іс-шаралар" for extracurricular activities, "Хоббилер" for hobbies, and "жария жоба" for a public project (alternative "ашық").
+5. The no-JavaScript hint says "«(at)» орнына пошта белгісін қойыңыз". "пошта белгісі" for the @ sign is the weakest wording. I am not sure of a standard Kazakh name for the sign.
+6. Other terms I am unsure of:
+   - "cookie-файлдары" and "аналитика" in the privacy text.
+   - "бағдарламалау көмекшісі" for AI coding assistant.
+   - "Қысқаша" for "At a glance".
+   - "студенттік билет нөмірі" for student number.
+   - "Негізгі навигация" for the nav label.
+   - "Мазмұнға өту" and "Мәзір".
+7. Official university name used: "Қазақстан-Британ техникалық университеті".
+
+**Russian**
+1. I avoided gendered forms ("учусь", impersonal sentences) because the owner's gender is not given. "владелец сайта" is used as a generic noun.
+2. The no-JavaScript hint uses «собака» for the @ sign.
+3. "Конфиденциальность" could be "Приватность". "ИИ-ассистент для программирования" is my wording for AI coding assistant.
+
+**Overall:** none of the Kazakh or Russian text has had the independent second pass that R-01 and E-4 require. Both need review by the owner and a second reader.
+
+### (e) Not satisfied or not verified
+- **No visual or browser check:** not checked in a browser: layout at 320, 390, 768, 1280 and 1920 px, the mobile menu, focus rings, the route animation, real clipboard behaviour. The 44 px targets, contrast and no-horizontal-scroll were designed in the CSS but not measured. axe-core was not run, and no tests exist.
+- **Request count (NFR-06, at most 12):** this was computed from the font subsets, not measured. A Kazakh page can load all 9 fonts. Counting HTML, CSS and fonts, plus the favicon on kk pages, that is 12. The kk contact page also loads `app.js`, so it reaches 12 without the favicon and 13 with it. Russian pages need 6 fonts and English pages 3.
+- **Page weight:** the build's upper bound with all fonts counted is 115.4 KB, under the 200 KB limit.
+- **`.htaccess`:** the HTTPS redirect, headers, caching and 404 handling are untested on a real server. InfinityFree may ignore some directives.
+- **Placeholders:** 78 `[[FACT: …]]` remain, 26 per language, so `--strict` fails by design (AC-19). No personal fact was invented. The e-mail address is still only placeholders. Until it is filled, the mailto link and copy button would be built from placeholder text.
+- **`npm test`:** it does not exist yet. The README and `AGENTS.md` describe it as planned.
+- **Docs mismatch:** `docs/` mentions a "Footer: privacy link"; I implemented it as a link to `/<lang>/contact/#privacy`. The wireframe's second home link is "Projects", which I implemented as "Look at my projects".
