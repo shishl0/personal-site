@@ -6,9 +6,9 @@ sequenceDiagram
   V->>B: open https://SITE/ru/education/
   B->>H: GET /ru/education/
   H-->>B: 200 index.html (lang="ru", title in Russian, hreflang links)
-  B-->>V: page + language selector (ру: current, қаз, eng: links)
+  B-->>V: page with language selector (Русский is current, Қазақша and English are links)
   V->>B: choose "English"
-  Note over B: link href is computed at build time:<br/>same path, other prefix. No script, no cookie, no storage
+  Note over V,H: the link href was computed at build time (same path, other prefix), no script, cookie or storage is involved
   B->>H: GET /en/education/
   H-->>B: 200 index.html (lang="en", title in English)
   B-->>V: same page in English, focus at top of page
