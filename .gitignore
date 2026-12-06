@@ -8,3 +8,4 @@ coverage/
 .DS_Store
 # secrets and local deployment settings are never committed
 deploy.local.*
+.claude/
