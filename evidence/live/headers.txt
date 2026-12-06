@@ -1,0 +1,124 @@
+## every response while opening http://bizhans.infinityfreeapp.com/, in order
+307 http://bizhans.infinityfreeapp.com/  location: https://bizhans.infinityfreeapp.com/
+200 https://bizhans.infinityfreeapp.com/
+200 https://bizhans.infinityfreeapp.com/?i=1
+final address: https://bizhans.infinityfreeapp.com/?i=1
+
+## http:// address (should redirect to https://)
+requested: http://bizhans.infinityfreeapp.com/
+final: https://bizhans.infinityfreeapp.com/
+redirect chain before the final answer: 307 http://bizhans.infinityfreeapp.com/
+status: 200
+content-security-policy: default-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+x-content-type-options: nosniff
+referrer-policy: no-referrer
+permissions-policy: camera=(), microphone=(), geolocation=()
+strict-transport-security: max-age=31536000
+cache-control: no-cache
+content-type: text/html; charset=UTF-8
+server: openresty
+content-language: (absent)
+
+## home page of the language choice
+requested: https://bizhans.infinityfreeapp.com/
+final: https://bizhans.infinityfreeapp.com/
+redirect chain before the final answer: none
+status: 304
+content-security-policy: default-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+x-content-type-options: nosniff
+referrer-policy: no-referrer
+permissions-policy: camera=(), microphone=(), geolocation=()
+strict-transport-security: max-age=31536000
+cache-control: no-cache
+server: openresty
+content-type: (absent)
+content-language: (absent)
+
+## a content page
+requested: https://bizhans.infinityfreeapp.com/kk/education/
+final: https://bizhans.infinityfreeapp.com/kk/education/
+redirect chain before the final answer: none
+status: 200
+content-security-policy: default-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+x-content-type-options: nosniff
+referrer-policy: no-referrer
+permissions-policy: camera=(), microphone=(), geolocation=()
+strict-transport-security: max-age=31536000
+cache-control: no-cache
+content-type: text/html; charset=UTF-8
+server: openresty
+content-language: (absent)
+
+## stylesheet
+requested: https://bizhans.infinityfreeapp.com/assets/site.css
+final: https://bizhans.infinityfreeapp.com/assets/site.css
+redirect chain before the final answer: none
+status: 200
+content-security-policy: default-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+x-content-type-options: nosniff
+referrer-policy: no-referrer
+permissions-policy: camera=(), microphone=(), geolocation=()
+cache-control: public, max-age=86400
+content-type: text/css
+server: openresty
+content-language: (absent)
+strict-transport-security: (absent)
+
+## font file (fetch from the site's own page)
+requested: https://bizhans.infinityfreeapp.com/assets/fonts/onest-latin-400-normal.woff2
+status: 200
+content-type: font/woff2
+cache-control: public, max-age=31536000, immutable
+content-security-policy: default-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+x-content-type-options: nosniff
+bytes: 14748
+
+## unknown URL (should be 404 with the custom page)
+requested: https://bizhans.infinityfreeapp.com/zzz-does-not-exist
+final: https://bizhans.infinityfreeapp.com/zzz-does-not-exist
+redirect chain before the final answer: none
+status: 404
+content-security-policy: default-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+x-content-type-options: nosniff
+referrer-policy: no-referrer
+permissions-policy: camera=(), microphone=(), geolocation=()
+strict-transport-security: max-age=31536000
+cache-control: no-cache
+content-type: text/html; charset=UTF-8
+server: openresty
+content-language: (absent)
+
+## nested unknown URL
+requested: https://bizhans.infinityfreeapp.com/kk/nothing/here
+final: https://bizhans.infinityfreeapp.com/kk/nothing/here
+redirect chain before the final answer: none
+status: 404
+content-security-policy: default-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+x-content-type-options: nosniff
+referrer-policy: no-referrer
+permissions-policy: camera=(), microphone=(), geolocation=()
+strict-transport-security: max-age=31536000
+cache-control: no-cache
+content-type: text/html; charset=UTF-8
+server: openresty
+content-language: (absent)
+
+## /assets/ (directory listing?)
+requested: https://bizhans.infinityfreeapp.com/assets/
+final: https://errors.infinityfree.net/errors/403/
+redirect chain before the final answer: 302 https://bizhans.infinityfreeapp.com/assets/
+status: 403
+content-security-policy: frame-ancestors *
+x-content-type-options: nosniff
+content-type: text/html; charset=UTF-8
+server: cloudflare
+referrer-policy: (absent)
+permissions-policy: (absent)
+cache-control: (absent)
+content-language: (absent)
+strict-transport-security: (absent)
+
+body starts: <!DOCTYPE html><html lang="en"><head> <meta charset="utf-8"> <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"> <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" name="viewport"> <meta name="viewport" content="width=device-width"> <title>403 Forbidden - InfinityFree</title> <link rel="stylesheet" href="https://cdn.jsdel
+
+## cookies of the host after the visits (name, httpOnly, secure, session or expiry)
+__test  httpOnly=false  secure=false  expires=2026-12-06T21:10:30.653Z

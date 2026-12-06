@@ -1,0 +1,13 @@
+Recovery test, 6 Dec 2026: can the uploaded site be rebuilt from the tagged source alone?
+1. git clone --branch v1.0 https://github.com/shishl0/personal-site.git   (a fresh directory, nothing else copied)
+2. git log -1: 78f648c2094aefb83bdb4b6fdd5dfa8e22f382fd  "test: results of the release-build run (77 tests, 64 passed, 0 failed, 13 skipped); traceability and licences regenerated"
+3. SITE_URL=https://bizhans.infinityfreeapp.com node scripts/build.mjs --strict
+   Content check: OK (3 languages, 135 keys each, identical key sets, no empty values)
+   Placeholders [[FACT: ...]] still in content: 0 (kk 0, ru 0, en 0)
+   Wrote 23 HTML files and assets to dist/ (absolute URLs use https://bizhans.infinityfreeapp.com)
+   Page weight upper bound (largest HTML + CSS + all fonts): 115.1 KB, limit 200 KB
+4. (cd dist && find . -type f | LC_ALL=C sort | xargs shasum -a 256) | shasum -a 256
+   3fc9e195bdb4ccffaa1740a7cbeeb077496decc38e5c0b34a3ad55618a55b830   (37 files)
+5. The hash recorded when the release was uploaded (evidence/live/release_dist_files.txt, hashed the same way) is
+   3fc9e195bdb4ccffaa1740a7cbeeb077496decc38e5c0b34a3ad55618a55b830 and the two file lists are identical (diff: no output).
+Result: the tag v1.0 rebuilds exactly the 37 files that were uploaded.

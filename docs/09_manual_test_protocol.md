@@ -2,6 +2,8 @@
 
 The assignment asks for manual testing with **at least one person other than the owner**. An AI cannot be that person. This file is the protocol and the record. Until a real person has done the test, the report says "not performed with a human" — nothing is filled in on anyone's behalf.
 
+**Status at submission (6 Dec 2026): NOT PERFORMED with another person.** No record below is filled in; M-01 to M-04 are "not tested". The automated checks that cover the same tasks are in `docs/06_traceability.md` (T-05, T-06, T-11, T-12, T-14, T-15, T-16) and on the public site (deployed T-12, T-15), but they are not a user test and do not replace it.
+
 ## Rules for the tester (read aloud, 30 seconds)
 
 - This tests the website, not you. There are no wrong answers.

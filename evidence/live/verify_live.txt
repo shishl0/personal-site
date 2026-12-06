@@ -1,0 +1,39 @@
+files in the release list: 37; compared: 36; identical: 36; different: 0; not compared: 1
+base: https://bizhans.infinityfreeapp.com
+SKIP  .htaccess  (not served to visitors)
+SAME  404.html  200  2868 bytes  
+SAME  assets/favicon.svg  200  273 bytes  
+SAME  assets/fonts/LICENSE-Onest-OFL.txt  200  4378 bytes  
+SAME  assets/fonts/LICENSE-SourceSerif4-OFL.txt  200  4314 bytes  
+SAME  assets/fonts/onest-cyrillic-400-normal.woff2  200  6680 bytes  
+SAME  assets/fonts/onest-cyrillic-600-normal.woff2  200  6840 bytes  
+SAME  assets/fonts/onest-cyrillic-ext-400-normal.woff2  200  4208 bytes  
+SAME  assets/fonts/onest-cyrillic-ext-600-normal.woff2  200  4344 bytes  
+SAME  assets/fonts/onest-latin-400-normal.woff2  200  14748 bytes  
+SAME  assets/fonts/onest-latin-600-normal.woff2  200  15412 bytes  
+SAME  assets/fonts/source-serif-4-cyrillic-600-normal.woff2  200  14776 bytes  
+SAME  assets/fonts/source-serif-4-cyrillic-ext-600-normal.woff2  200  7288 bytes  
+SAME  assets/fonts/source-serif-4-latin-600-normal.woff2  200  21532 bytes  
+SAME  assets/site.css  200  14877 bytes  
+SAME  en/contact/index.html  200  4540 bytes  
+SAME  en/education/index.html  200  3893 bytes  
+SAME  en/index.html  200  5220 bytes  
+SAME  en/interests/index.html  200  4257 bytes  
+SAME  en/plans/index.html  200  4181 bytes  
+SAME  en/projects/index.html  200  4455 bytes  
+SAME  en/subjects/index.html  200  5391 bytes  
+SAME  index.html  200  2869 bytes  
+SAME  kk/contact/index.html  200  5954 bytes  
+SAME  kk/education/index.html  200  4748 bytes  
+SAME  kk/index.html  200  6454 bytes  
+SAME  kk/interests/index.html  200  5208 bytes  
+SAME  kk/plans/index.html  200  5137 bytes  
+SAME  kk/projects/index.html  200  5644 bytes  
+SAME  kk/subjects/index.html  200  7202 bytes  
+SAME  ru/contact/index.html  200  5874 bytes  
+SAME  ru/education/index.html  200  4748 bytes  
+SAME  ru/index.html  200  6222 bytes  
+SAME  ru/interests/index.html  200  5118 bytes  
+SAME  ru/plans/index.html  200  5170 bytes  
+SAME  ru/projects/index.html  200  5434 bytes  
+SAME  ru/subjects/index.html  200  6988 bytes  

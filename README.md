@@ -1,6 +1,6 @@
 # Kanat Bizhan — personal website
 
-A small static website in **Kazakh, Russian and English**: home (with a "route" from KBTU to now to next), education, subjects, interests, projects, plans and contact. All text lives in three JSON files; one dependency-free Node script turns them into plain HTML that can be uploaded to any web server (the target is InfinityFree with a free subdomain). The site ships **no JavaScript, no cookies, no forms and nothing from other websites**.
+A small static website in **Kazakh, Russian and English**: home (with a "route" from KBTU to now to next), education, subjects, interests, projects, plans and contact. All text lives in three JSON files; one dependency-free Node script turns them into plain HTML that can be uploaded to any web server (the target is InfinityFree with a free subdomain). The site ships **no JavaScript, no cookies, no forms and nothing from other websites** in its own files. (The free host's own browser check adds one script and one cookie on a first visit; this is recorded as deviation D-01 in `docs/01_requirements.md` §8.) Public site: https://bizhans.infinityfreeapp.com, released as tag `v1.0`.
 
 The requirements, design, tests, privacy decisions and AI records are in `docs/`. This README says how to run, test, edit and deploy the project.
 

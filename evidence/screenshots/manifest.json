@@ -1,0 +1,178 @@
+{
+  "base": "https://bizhans.infinityfreeapp.com",
+  "taken": "2026-12-06T15:32:39.697Z",
+  "chrome": "real Chrome via puppeteer-core",
+  "files": [
+    {
+      "file": "desktop-language-choice.png",
+      "requested": "https://bizhans.infinityfreeapp.com/",
+      "final": "https://bizhans.infinityfreeapp.com/?i=1",
+      "status": 200,
+      "title": "Kanat Bizhan — Қазақша · Русский · English",
+      "lang": "en",
+      "sha256": "8eae874e1058ae0646fcf2ebcf5f6279ee45f8d92ee405f614516ef9923d56c4"
+    },
+    {
+      "file": "desktop-kk-home.png",
+      "requested": "https://bizhans.infinityfreeapp.com/kk/",
+      "final": "https://bizhans.infinityfreeapp.com/kk/",
+      "status": 200,
+      "title": "Kanat Bizhan — жеке сайт, KBTU",
+      "lang": "kk",
+      "sha256": "cd4ea1b72da66321f21adfb88e55ad3c16e9358218e84301776b09fbd46f6b12"
+    },
+    {
+      "file": "desktop-ru-home.png",
+      "requested": "https://bizhans.infinityfreeapp.com/ru/",
+      "final": "https://bizhans.infinityfreeapp.com/ru/",
+      "status": 200,
+      "title": "Kanat Bizhan — личный сайт, KBTU",
+      "lang": "ru",
+      "sha256": "2e541309f06ceb8bbd9a16fb89bedb71ac938e0491480358ee6f061b4630e8b5"
+    },
+    {
+      "file": "desktop-en-home.png",
+      "requested": "https://bizhans.infinityfreeapp.com/en/",
+      "final": "https://bizhans.infinityfreeapp.com/en/",
+      "status": 200,
+      "title": "Kanat Bizhan — personal website, KBTU",
+      "lang": "en",
+      "sha256": "19f7f62aa99787de9c00a1d5b43015c494d0c8e18fe4c07c16ef5c9a81fe61e0"
+    },
+    {
+      "file": "desktop-kk-education.png",
+      "requested": "https://bizhans.infinityfreeapp.com/kk/education/",
+      "final": "https://bizhans.infinityfreeapp.com/kk/education/",
+      "status": 200,
+      "title": "Білім — Kanat Bizhan",
+      "lang": "kk",
+      "sha256": "10d0fdf801b38acb6010ad9186518678708cd86dd1d0cea1672350540ffa6c91"
+    },
+    {
+      "file": "desktop-ru-subjects.png",
+      "requested": "https://bizhans.infinityfreeapp.com/ru/subjects/",
+      "final": "https://bizhans.infinityfreeapp.com/ru/subjects/",
+      "status": 200,
+      "title": "Предметы — Kanat Bizhan",
+      "lang": "ru",
+      "sha256": "1636147c439f5567efed4b1ad20541eb56b8cab5f917ceea143d25268a722280"
+    },
+    {
+      "file": "desktop-en-projects.png",
+      "requested": "https://bizhans.infinityfreeapp.com/en/projects/",
+      "final": "https://bizhans.infinityfreeapp.com/en/projects/",
+      "status": 200,
+      "title": "Projects — Kanat Bizhan",
+      "lang": "en",
+      "sha256": "2766b7bb1d8acf161c8aeacd7c61aab03535e081ab968ed8310327bbf48262ba"
+    },
+    {
+      "file": "desktop-kk-contact.png",
+      "requested": "https://bizhans.infinityfreeapp.com/kk/contact/",
+      "final": "https://bizhans.infinityfreeapp.com/kk/contact/",
+      "status": 200,
+      "title": "Байланыс — Kanat Bizhan",
+      "lang": "kk",
+      "sha256": "c1e0bb4caae9bb4eb974ff1609f8f51d06b2b4cefb8135fbe21fcfe86f54267d"
+    },
+    {
+      "file": "desktop-not-found.png",
+      "requested": "https://bizhans.infinityfreeapp.com/zzz-does-not-exist",
+      "final": "https://bizhans.infinityfreeapp.com/zzz-does-not-exist",
+      "status": 404,
+      "title": "Бет табылмады / Страница не найдена / Page not found — Kanat Bizhan",
+      "lang": "en",
+      "sha256": "bafe4a71473c84ec679d5739bcaa327483577b33c56c33e592578bd2c2c49aea"
+    },
+    {
+      "file": "phone-language-choice.png",
+      "requested": "https://bizhans.infinityfreeapp.com/",
+      "final": "https://bizhans.infinityfreeapp.com/",
+      "status": 200,
+      "title": "Kanat Bizhan — Қазақша · Русский · English",
+      "lang": "en",
+      "sha256": "afc5675457c68825d5374e1697cb1cc4fb98fe6e620945632c329082c30de960"
+    },
+    {
+      "file": "phone-kk-home.png",
+      "requested": "https://bizhans.infinityfreeapp.com/kk/",
+      "final": "https://bizhans.infinityfreeapp.com/kk/",
+      "status": 200,
+      "title": "Kanat Bizhan — жеке сайт, KBTU",
+      "lang": "kk",
+      "sha256": "1dd02e96b08458be4e0099c4e9f3b6163b7193b3d9200e0dcbaac0287f417ba5"
+    },
+    {
+      "file": "phone-ru-home.png",
+      "requested": "https://bizhans.infinityfreeapp.com/ru/",
+      "final": "https://bizhans.infinityfreeapp.com/ru/",
+      "status": 200,
+      "title": "Kanat Bizhan — личный сайт, KBTU",
+      "lang": "ru",
+      "sha256": "ebd35bce773736f893ee962cf402a479fc6f246d63ff8afd5ab8ee0c2de59935"
+    },
+    {
+      "file": "phone-en-home.png",
+      "requested": "https://bizhans.infinityfreeapp.com/en/",
+      "final": "https://bizhans.infinityfreeapp.com/en/",
+      "status": 200,
+      "title": "Kanat Bizhan — personal website, KBTU",
+      "lang": "en",
+      "sha256": "b6feee128b624e34049715522fd7bfb2851635e22f6fa386267367a16155b3cc"
+    },
+    {
+      "file": "phone-kk-education.png",
+      "requested": "https://bizhans.infinityfreeapp.com/kk/education/",
+      "final": "https://bizhans.infinityfreeapp.com/kk/education/",
+      "status": 200,
+      "title": "Білім — Kanat Bizhan",
+      "lang": "kk",
+      "sha256": "f911b34c6da4117b0e5a4fb4136594641d78380138798358829b91668f3e0e45"
+    },
+    {
+      "file": "phone-ru-subjects.png",
+      "requested": "https://bizhans.infinityfreeapp.com/ru/subjects/",
+      "final": "https://bizhans.infinityfreeapp.com/ru/subjects/",
+      "status": 200,
+      "title": "Предметы — Kanat Bizhan",
+      "lang": "ru",
+      "sha256": "d984254df52f5a83f419cd88ba30292f79d8c84d5ac1876ba7afbc33516b3de0"
+    },
+    {
+      "file": "phone-en-projects.png",
+      "requested": "https://bizhans.infinityfreeapp.com/en/projects/",
+      "final": "https://bizhans.infinityfreeapp.com/en/projects/",
+      "status": 200,
+      "title": "Projects — Kanat Bizhan",
+      "lang": "en",
+      "sha256": "32bf72566271a86e9fe4b19f80cf7c2856f33d1ac56e69a44bf000fe6ce19b6d"
+    },
+    {
+      "file": "phone-kk-contact.png",
+      "requested": "https://bizhans.infinityfreeapp.com/kk/contact/",
+      "final": "https://bizhans.infinityfreeapp.com/kk/contact/",
+      "status": 200,
+      "title": "Байланыс — Kanat Bizhan",
+      "lang": "kk",
+      "sha256": "472f9b08784105067ef772dfc4b3bfd57cb340dff39700b776c888e4d936500e"
+    },
+    {
+      "file": "phone-not-found.png",
+      "requested": "https://bizhans.infinityfreeapp.com/zzz-does-not-exist",
+      "final": "https://bizhans.infinityfreeapp.com/zzz-does-not-exist",
+      "status": 404,
+      "title": "Бет табылмады / Страница не найдена / Page not found — Kanat Bizhan",
+      "lang": "en",
+      "sha256": "001d3097ffee3108cf999d78d1d32758c1dd7431132c0b2926f043cf60fe8bda"
+    },
+    {
+      "file": "phone-kk-menu-open.png",
+      "requested": "https://bizhans.infinityfreeapp.com/kk/ (menu opened)",
+      "final": "https://bizhans.infinityfreeapp.com/kk/",
+      "status": 200,
+      "title": "Kanat Bizhan — жеке сайт, KBTU",
+      "lang": "kk",
+      "sha256": "8d34d6addaa3d3fea2147615a2bbf3d859ae8831a8c2c32e073508318feba199"
+    }
+  ]
+}

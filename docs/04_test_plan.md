@@ -52,6 +52,21 @@ Rule: a failing test is recorded with its output, fixed (code or test, with the 
 | M-03 | Second browser (Safari or Firefox) visual check | Manual | NFR-09 |
 | M-04 | *(added after the code review, F8)* NFR-02 checklist: keyboard-only pass of one page per template (Tab order, focus visible, skip link, menu opens with Enter and Space), reflow at 320 px / 400 % browser zoom, text enlarged to 200 % without overlap (automated part: T-13), one screen-reader pass per language if a screen reader is available | Manual | NFR-02 |
 
+## Run on the public site (6 Dec 2026) — what the first run found and how the tests were corrected
+
+The thirteen deployed checks (T-22 five, T-04, T-09, T-10, T-12, T-15 two, T-17, T-21) were run against https://bizhans.infinityfreeapp.com with `BASE_URL=… ALLOWED_HOST_COOKIES=__test npx vitest run tests/deployed.test.mjs`. The **first run: 13 tests, 9 passed, 4 failed**. None of the four was a defect of the site's files; each was a wrong assumption of the test about the host or about the browser, and each was corrected **in the test, with the reason below** — no threshold of the site was changed to make a test pass.
+
+| Failed check | What really happened | Correction |
+|---|---|---|
+| T-22 `http://` redirects to `https://` | the host answers `http://…/` with **307 → https://…/**, then its browser check reloads the page once more as `/?i=1`; the test looked at the redirect chain of that last request, which is empty | the test now records the *first* answer to the `http://` address and requires a 301/302/307/308 with an `https://` Location, and a final address on `https:` (the 307 is also in `evidence/live/headers.txt`) |
+| T-22 security headers; T-04 status | on a second visit Chrome revalidates the page, the host answers **304** (no body, no `content-type`), and the test read the 304 as a missing header | deployed pages are opened with the browser's HTTP cache switched off, so every check sees the real 200 answer |
+| three navigation timeouts at 30 s | the free host is slow on some requests | the navigation timeout of the test helpers was raised from 30 s to 60 s (no assertion changed) |
+| T-10 request count on the Kazakh pages: 14 requests, limit 12 | a visitor's first visit costs **2 requests of the host's own browser check** (the script-only first answer, and `/aes.js`) on top of the site's 12 | the test counts the site's own requests (limit 12, **met exactly on the three Kazakh pages**) and the host's check separately (at most 2 accepted); the raw count of all responses is kept in `evidence/live/requests.txt`. Recorded as deviation D-02 in `docs/01_requirements.md` §8 |
+
+**Second run, after these corrections: 13 tests, 13 passed, 0 failed, 0 skipped** (`evidence/results/deployed-vitest.json`).
+
+Other checks run on the public site (tools in `tools/`, outputs in `evidence/live/` and `evidence/screenshots/`): the response headers and cookies (`live_headers.mjs`), the requests of a first visit (`live_requests.mjs`), a byte-for-byte comparison of every uploaded file with the tagged build (`verify_live.mjs`), 20 screenshots at desktop and phone width (`screenshots.mjs`), and the rebuild of the site from a fresh clone of tag `v1.0` (`evidence/live/recovery.txt`).
+
 ## Entry and exit criteria
 
 - Entry: `npm run build` succeeds; all fact placeholders replaced (for the release run).

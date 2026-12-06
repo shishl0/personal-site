@@ -1,6 +1,6 @@
 # 07 — Security review (T6)
 
-Scope: HTTPS, input handling, secrets, graceful failure, backup and recovery. Every result below is something that was run; sections marked **pending** are filled after the public deployment and are not claimed before.
+Scope: HTTPS, input handling, secrets, graceful failure, backup and recovery. Every result below is something that was run; the live-host results of section 6 were filled on 6 Dec 2026, after the public deployment, and were not claimed before.
 
 Review date for sections 1–5: 6 Dec 2026 (before deployment). Reviewer: the owner with the AI coding assistant (Claude Code, Claude Sonnet 5.5). The independent agentic review (exchange 06) is recorded in `03_AI_Evidence.pdf`.
 
@@ -73,26 +73,36 @@ Every block is inside `<IfModule>` so that a module missing on the free plan can
 | A fact is missing | `--strict` stops the build while any `[[FACT: …]]` remains | AC-19 |
 | The host is down or the account is suspended | the site is unavailable; the repository holds everything needed to rebuild it | section 7 |
 
-## 6. Live-host checks — **pending (after deployment)**
+## 6. Live-host checks (run on https://bizhans.infinityfreeapp.com, 6 Dec 2026)
 
-To be filled with real output of `curl -sI`, the browser, and the test suite run against the public address (`BASE_URL`):
+Raw output: `evidence/live/headers.txt` (made by `tools/live_headers.mjs` in real Chrome), `evidence/live/requests.txt`, `evidence/results/deployed-vitest.json` (13 of 13 passed).
 
-- [ ] HTTPS certificate valid, `http://` redirects to `https://`
-- [ ] the four security headers present on a page and on a 404 response, or the missing ones recorded as a limitation of the host
-- [ ] unknown URL, including a nested one such as `/kk/nothing/here`, returns status 404 with the custom page
-- [ ] cookies set by the host's own browser-check (InfinityFree's security system sets a JavaScript cookie named `__test` and may redirect once with `?i=1`): recorded as deviation D-01 from AC-02 and NFR "no cookies", because it is the host's behaviour, not the site's
-- [ ] `robots`/crawler behaviour is not tested (not required)
+| Check | Result on the public host |
+|---|---|
+| HTTPS certificate | valid and not expired (T-22, first test) |
+| `http://` → `https://` | **307** to `https://…/`, sent by the host's own front end (the 301 rule of `.htaccess` was not reached, so it is **not proved** by this test; the redirect works either way); the final address is `https:` |
+| Four security headers on a page, on a 404 answer and on the stylesheet | present everywhere the test looked: `Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy: camera=(), microphone=(), geolocation=()` — so `.htaccess` **is honoured** by this host |
+| `Strict-Transport-Security: max-age=31536000` | present on pages and 404 answers, **absent on the stylesheet response** that was recorded (the host answered it without this header); HSTS is remembered per site after the first page, so the effect is the same, but it is a difference from `.htaccess` and is recorded |
+| Fonts | `font/woff2`, `Cache-Control: public, max-age=31536000, immutable`, CSP and nosniff present |
+| Unknown URL `/zzz-does-not-exist` and nested `/kk/nothing/here` | status **404** with the site's own styled page (also T-17 on `/zzz` and `/ru/education/zzz`) |
+| `/assets/` (directory listing?) | **no listing**: the host answers 403 and shows its own error page at `errors.infinityfree.net` (a page of the host, not of the site) |
+| Cookies | one cookie, `__test`, set by the host's script, readable by JavaScript, not `Secure`, about one hour — deviation **D-01** (`docs/01_requirements.md` §8). The site's own files set none (T-22 fifth test allows only this name, `ALLOWED_HOST_COOKIES=__test`) |
+| Requests of a first visit | 8 to 12 requests of the site + 2 of the host's browser check; none to another origin (T-10) — deviation **D-02** |
+| Server banner | `server: openresty` (the host's front end); no other identifying header was recorded (`tools/live_headers.mjs` lists only the headers named in its script, so the absence of others is not proved) |
+| Crawlers and link previews | not tested (not required); the host's browser check blocks command-line clients (`curl` gets an empty reply), which is why every live check uses real Chrome |
+
+Defects found on the public site: none in the site's files (the tagged build and the uploaded files are identical, see `docs/08_deployment.md` §7); the four first-run test failures were test defects (`docs/04_test_plan.md`).
 
 ## 7. Backup and recovery
 
 | What | Where it exists | How to recover |
 |---|---|---|
-| Source (content, templates, scripts, docs) | local git repository **and** the public GitHub repository `shishl0/personal-site` (after the first push, with the owner's permission) | `git clone`, `npm run build -- --strict` |
-| Generated site | not stored in git (reproducible) | build again from the tagged commit; a release archive of `dist/` is attached to the tag |
+| Source (content, templates, scripts, docs) | local git repository **and** the public GitHub repository `shishl0/personal-site` (pushed on 6 Dec 2026, with the owner's permission) | `git clone`, `npm run build -- --strict` |
+| Generated site | not stored in git (reproducible) | build again from the tagged commit (no archive of `dist/` is stored: the recovery test below shows that the tag rebuilds the same 37 files) |
 | Hosting account | InfinityFree | create a new free subdomain and upload `dist/` again (FTP script or File Manager); the site is root-relative, so it works on any new subdomain after setting `SITE_URL` |
 | GitHub account | GitHub | **owner action: turn on two-factor authentication** (E-05) |
 
-Recovery test: after deployment, the site is rebuilt from a fresh clone of the tagged commit and the file hashes are compared with the uploaded release (result in `docs/08_deployment.md`).
+Recovery test (done, 6 Dec 2026): the site was rebuilt from a fresh clone of the tag `v1.0` and the hash of the file list equals the hash of the uploaded release, `3fc9e195bdb4ccffaa1740a7cbeeb077496decc38e5c0b34a3ad55618a55b830` (`evidence/live/recovery.txt`, `docs/08_deployment.md` §7).
 
 ## 8. Residual risks (accepted, with the owner)
 

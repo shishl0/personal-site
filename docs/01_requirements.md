@@ -146,6 +146,13 @@ The assignment lists five checkpoints (teacher reviews of requirements, design, 
 | NFR-04 no logs | the host keeps access logs | cannot be changed; disclosed | privacy statement text |
 | NFR-06 compression | the host may not gzip text | pages are small enough uncompressed; measured | encoded bytes in Chrome |
 
+**Deviations measured on the public site (6 Dec 2026).** A deviation is a place where the deployed site does not meet a requirement exactly as written; it is recorded here, not hidden. Evidence: `evidence/live/headers.txt`, `evidence/live/requests.txt`, `docs/08_deployment.md`.
+
+| ID | Requirement | What the free host does | Effect on the visitor | Why it is accepted |
+|---|---|---|---|---|
+| D-01 | AC-02, NFR-04 (no cookie, no script needed) | on a visitor's first visit the host answers with a small page that runs its own JavaScript (`/aes.js`), sets a JavaScript cookie `__test` (not `HttpOnly`, not `Secure`, expires after about one hour) and reloads the page as `?i=1` | a browser with JavaScript switched off, a command-line client or a link-preview bot does not reach the site's pages; a normal browser needs about one extra round trip on the first visit | cannot be switched off on the free plan; the site's own files set no cookie, store nothing and contain no `<script>` (tests T-19, T-22); the privacy text tells the visitor that the host "may show its own security-check page" |
+| D-02 | NFR-06, AC-26 (at most 12 requests per page) | the same browser check adds **2 requests** (the first, script-only answer and `/aes.js`) to the first visit | on the Kazakh pages (which need one more font file) a first visit shows 14 responses: **12 of the site (exactly the limit) + 2 of the host**; Russian pages 10 + 2, English 8 + 2 | the site's own requests meet the limit; the test counts them separately and accepts at most 2 host requests; fewer own requests are possible only by merging font files (listed as next improvement) |
+
 ## 9. Change log after the baseline (v1.0 → v1.1)
 
 | ID | Date | Change | Reason / source | Checked how |
