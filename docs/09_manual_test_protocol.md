@@ -53,5 +53,6 @@ After the tasks ask three questions and write the answers down in the tester's w
 |---|---|---|---|
 | M-02 real phone: layout, menu, no sideways scrolling, Kazakh letters | | | |
 | M-03 second browser (Safari or Firefox): all three languages open and look right | | | |
+| M-04 NFR-02 checklist: keyboard-only pass (Tab order, visible focus, skip link, menu with Enter and Space) on the home, a list page and the contact page; 400 % browser zoom; text enlarged to 200 % (automated by T-13); screen reader in one language if available | | | |
 
 If a check is not done, the report states "not tested".

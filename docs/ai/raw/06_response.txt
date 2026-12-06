@@ -1,0 +1,281 @@
+## Independent review of the trilingual static site (scratch copy only)
+
+**Baseline runs (all in the copy):**
+- `node scripts/build.mjs` and `--strict`: exit 0, 23 HTML files, 114.8 KB upper bound.
+- `node scripts/privacy_scan.mjs dist content docs`: no findings.
+- Full Vitest run, with `--no-cache --no-fsModuleCache --configLoader runner` so nothing is written through the `node_modules` symlink: 58 passed, 1 failed, 13 skipped.
+  - The failure is T-23. `content/owner_confirmation.json` does not exist, which the README says is expected.
+  - The 13 skipped tests are the deployed ones.
+- I regenerated `dist/` in the copy with the default build. I edited no source file.
+- Throw-away probe copies are in `/private/tmp/claude-501/s/262362088163/scratchpad/probe1` and `probe2`. Probe scripts are `probe_chrome*.mjs` and `probe_scan.mjs` in the same scratchpad folder.
+
+---
+
+### F1 — security — HIGH
+**Where:** `scripts/deploy_ftp.sh:17` (`--ssl`). Also `README.md:29` ("FTP over TLS") and `docs/07_security_review.md:44`.
+
+**Problem:**
+- curl's `--ssl` is opportunistic. If TLS negotiation fails, the transfer continues in plain FTP.
+- The FTP password is the asset `docs/02` E-05 calls "the real risk". It would then travel in clear, once per file: the loop makes one curl login per file, 37 files.
+- README says "over TLS" without qualification.
+
+**EVIDENCE:** `curl --help all | grep -E -- '--ssl(-reqd| )'` printed:
+```
+--ssl           Try enabling TLS
+--ssl-reqd      Require SSL/TLS
+```
+The script line is `curl --silent --show-error --fail --ftp-create-dirs --ssl \`. `find dist -type f | wc -l` gives 37.
+
+**Fix:**
+- `deploy_ftp.sh:17`: replace `--ssl` with `--ssl-reqd`.
+- `README.md:29`: say the upload aborts when TLS is unavailable.
+- Tell the owner in `docs/02` E-05 (owner-controlled) that the fallback is then the File Manager, not plain FTP.
+
+### F2 — conformance — HIGH
+**Where:** `tests/helpers/build.mjs:26`, `package.json:9`, `README.md:88`, `tests/content.test.mjs:73` and `:655`.
+
+**Problem:** the documented release flow cannot produce a green suite plus a release-grade `dist/`.
+- `runBuild` forces `SITE_URL: ''`. T-01 (deterministic) and T-20 compare a `SITE_URL`-less reference build with the real `dist/`.
+- If the owner builds with `SITE_URL=https://x`, those two tests fail.
+- If the owner follows README step 1 literally, `npm test` (`npm run build && vitest run`) rebuilds without `SITE_URL`. That overwrites the release `dist/` with root-relative canonical and hreflang links. The owner then uploads them. Only the deployed T-04 (`requireAbsolute`) catches it, after the upload.
+
+**EVIDENCE:**
+- Command: `SITE_URL=https://example.invalid node scripts/build.mjs && SITE_URL=https://example.invalid vitest run tests/content.test.mjs -t "T-01 build is deterministic|T-04 every page has lang|T-20"`.
+- Result: `Tests 2 failed | 1 passed`. T-01 and T-20 failed, listing all 22 HTML files as differing; T-04 passed.
+- With the one-line fix below, applied in `probe2`: 3 passed with `SITE_URL` set and 3 passed without it.
+
+**Fix:**
+- `tests/helpers/build.mjs:26`: change to `env: { ...process.env, ...env },` (drop `SITE_URL: ''`).
+- `README.md:88`: write `export SITE_URL=https://<sub>; npm run build -- --strict && npm test`.
+- `deploy_ftp.sh` (see F5) should refuse a `dist/` without absolute URLs.
+
+### F3 — conformance (test gap) — MEDIUM
+**Where:** AC-07 (`docs/01_requirements.md:85`, FR-05). `tests/content.test.mjs` has no test carrying the AC-07 tag.
+
+**Problem:**
+- AC-07 says the education page names KBTU, the major, the year, and states that the previous school is not published.
+- No automated check asserts any of that. T-26 only checks that text exists in the JSON.
+- `scripts/traceability.mjs` will report AC-07 as "NOT RUN".
+
+**EVIDENCE:**
+- `grep -ohE "\[(AC|NFR|FR)-[^]]*\]" tests/*.mjs` yields every AC from 01 to 30 except AC-07.
+- `grep -n "AC-07" tests/*.mjs docs/04_test_plan.md` returns nothing.
+
+**Fix:** add `T-28 education page names KBTU, major, enrolment year and the unpublished previous school [AC-07]` to `tests/content.test.mjs`. For each language, read `dl.facts` on `/<lang>/education/`.
+- Assert 4 rows.
+- Assert the text contains `KBTU`.
+- Assert it contains `2024` as a literal, not read from the JSON.
+- Assert it contains the per-language major word: `Information Systems`, `Информационные системы` or `Ақпараттық жүйелер`.
+- Assert the fourth row is the "not published" statement.
+
+Ask the owner to add a row to `docs/04` (T-28, AC-07).
+
+### F4 — accessibility (WCAG 1.4.4 resize text, 1.4.10) — MEDIUM
+**Where:** `src/site.css:89-95` (`.menu > summary {position:absolute; top:-50px; right:1rem}`) and `:113-114` (`.lang ul{display:flex}`, `.lang li{flex:1 1 0}`). The tests only run at 100% text size.
+
+**Problem:** with enlarged text on a phone the Menu button covers the site name, the language row overflows, and the page scrolls sideways.
+
+**EVIDENCE:** Chrome probe (`probe_chrome2.mjs`) with `html{font-size:150%/200%}` injected via `setBypassCSP`. `scrollW` is the page's scrollWidth in CSS px:
+
+| Viewport | Text size | scrollW | Menu button overlaps site name |
+|---|---|---|---|
+| 390 px | 150% | 390 | boxes only, no glyph overlap (screenshot `shot_390_150.png`) |
+| 390 px | 200% | 489–492 | yes |
+| 320 px | 150% | 367–369 | yes |
+| 320 px | 200% | 489–492 | yes |
+
+The screenshot `shot_390_200.png` shows "Menu" over "Kanat Bizhan" and the "English" link clipped.
+
+**Fix:** in `src/site.css`:
+```css
+.menu > summary { position: static; margin: .25rem 1rem .5rem auto; width: fit-content; }
+.lang ul { flex-wrap: wrap; }
+.lang li { flex: 1 1 auto; }
+```
+- This makes the Menu button its own right-aligned row on the phone layout.
+- Add a T-13 case at 390 px and 320 px that injects `html{font-size:200%}` and asserts `scrollWidth <= innerWidth` and no box overlap between `.site-name` and `details.menu summary`.
+
+### F5 — security / maintainability — MEDIUM
+**Where:** `scripts/build.mjs:454-470` and `:517-522`. `writeSite()` wipes and writes `dist/` first, and `verifyOutput()` runs afterwards. `scripts/deploy_ftp.sh:9` only checks `[ -d dist ]`.
+
+**Problem:**
+- When the output check fails, the build exits 1 but leaves the failed `dist/` on disk.
+- The deploy script cannot tell it from a good one. It also does not check for `[[FACT:` placeholders, absolute URLs, or a strict build.
+
+**EVIDENCE:**
+- In `probe1`, I put `<script>1</script>` into `src/route.svg.html` and built.
+- Output: `BUILD FAILED / Output check failed (3): … a <script> element was found`, `exit=1`.
+- Afterwards `ls dist` is non-empty and `grep -c '<script>' dist/en/index.html` prints 1.
+
+**Fix:**
+- In `build.mjs` `main()`, call `rmSync(DIST, {recursive:true, force:true})` before throwing when `outProblems.length > 0`. `rmSync` is already imported.
+- In `deploy_ftp.sh`, before `cd dist`, add:
+```bash
+: "${SITE_URL:?set SITE_URL}"; node scripts/build.mjs --strict || exit 1
+```
+This rebuilds strictly, with absolute URLs, immediately before the upload.
+
+### F6 — conformance (AC-19b integrity) — MEDIUM
+**Where:** `scripts/confirm_content.mjs:70-83`, with `by: 'owner'` as a literal at line 73.
+
+**Problem:**
+- The "owner confirmed" control is advisory. Any process, including an AI agent, can run `--yes` non-interactively.
+- The result is indistinguishable from the owner's. `docs/02` E-03 only names the "confirms without reading" risk.
+
+**EVIDENCE:** in `probe1`, `node scripts/confirm_content.mjs --yes </dev/null` printed `Wrote content/owner_confirmation.json`. The file contains `"by": "owner"`, and `checkConfirmation(readConfirmation(), cwd)` returned `[]`.
+
+**Fix:** in the `--yes` branch of `confirm_content.mjs`:
+- Exit 2 unless `process.stdin.isTTY && process.stdout.isTTY`.
+- Prompt with the built-in `node:readline`. The owner must type the first 8 hex characters of `en.json`'s hash, shown on screen, before the file is written.
+
+### F7 — security / conformance — MEDIUM
+**Where:** `scripts/build.mjs:141-170` (validation only for `pages.projects.items` and `contact.links`), `:273-283` (`itemList` renders a link for any list that has `public: true` and `url`), `:473-498` (`verifyOutput`).
+
+**Problem:**
+- `AGENTS.md` rule 3 says the build fails on `javascript:` URLs and rule 8 limits links to projects. Neither is enforced for the other lists: subjects, hobbies, activities, plans.
+- `verifyOutput` has no `javascript:`, `<form>`, `<iframe>`, `<object>` or `<embed>` check. The tests have part of this (T-08 for iframe/object/embed, T-06 for `javascript:`), but the build does not.
+
+**EVIDENCE:** in `probe1`, I added `public:true` and `url:"javascript:alert(1)"` to `pages.plans.studyPlans.0` in all three files. Build exit 0; output contains `<a href="javascript:alert(1)" rel="noopener noreferrer">`. A second probe with `https://evil.example.invalid/` on `pages.interests.hobbies.0` also built and rendered a link.
+
+**Fix:**
+- Make `itemList` take an option, for example `{ links: true }`, and pass it only at line 327 (projects).
+- In `validate()`, add a loop that requires every flattened key ending in `.url` to match `^https://\S+$`.
+- In `verifyOutput`, add:
+  - `if (/\b(?:href|src|action)\s*=\s*"\s*javascript:/i.test(html)) bad('javascript: URL')`;
+  - `if (/<(form|iframe|object|embed|video|audio|source)\b/i.test(html)) bad('forbidden element')`.
+
+### F8 — conformance (NFR-02) — MEDIUM
+**Where:** `docs/01_requirements.md:69` (NFR-02, "Verified by T-15, T-18, M-checklist").
+
+**Problem:**
+- NFR-02 promises a recorded manual checklist: keyboard-only pass per template, reflow at 320 px / 400% zoom, and language of parts marked with `lang`.
+- No such checklist exists. The generator only emits `lang=` on the language selector, the root page and the 404 page.
+- English names inside Kazakh and Russian pages carry no `lang`. Proper names are arguably exempt under WCAG 3.1.2, but the project's own NFR requires the marking.
+
+**EVIDENCE:**
+- `grep -rn "M-checklist\|checklist" README.md AGENTS.md docs/*.md` hits only `docs/01:69` and `docs/02:68`. The second is the owner's content-confirmation checklist, which is unrelated.
+- `docs/04` and `docs/09` define only M-01 to M-03.
+- `dist/kk/projects/index.html:60` has `<a href="https://github.com/shishl0/smart-campus-checker" …>Smart Campus Room Availability Checker</a>` with no `lang`.
+- Other English runs without `lang` in kk/ru content: "Software Engineering" in `pages.home.route.2.text` and in the project text, and «Issues» in `contact.links.1.label`.
+
+**Fix:**
+- Owner: add an M-04 manual checklist row to `docs/04` and `docs/09`.
+- Code: add an optional `nameLang: "en"` key to the two project items in all three content files. In `itemList`, emit `<span lang="en">…</span>` around the name when the key is present.
+
+### F9 — privacy (AC-29 / R-03 detector) — MEDIUM
+**Where:** `scripts/privacy_scan.mjs:35` (student-ID regex), `:69-75` (`ALLOW_LIST`, version regex on line 72), and scope in `tests/content.test.mjs:289-291` and `README.md`.
+
+**Problem:**
+- Dotted phone numbers are blanked as "versions" before the phone rules run.
+- The student-ID regex is case- and space-sensitive.
+- The scan covers only `dist`, `content` and `docs`. `README.md`, `AGENTS.md`, `scripts/`, `src/` and `package.json` of the public repo are not scanned.
+- `scanTree` throws on a file path, because it calls `readdirSync` on it.
+
+**EVIDENCE:** `probe_scan.mjs`, run against `scan(text, 'dist/x.html')`:
+
+| Input | Rules flagged |
+|---|---|
+| `call <dotted phone-like probe> today` | `[]` |
+| `tel <dotted phone-like probe with prefix>` | `[]` |
+| `id <lower-case ID-shaped probe>` | `[]` |
+| `id <ID-shaped probe with a space>` | `[]` |
+| `<12-digit-like probe with a dot>` | `[]` |
+| `tel <dashed phone-like probe>` | `["phone"]` |
+
+**Fix:**
+- Line 72: apply the version allowance only when the match has fewer than 10 digits, for example with a replacer `(m) => m.replace(/\D/g,'').length >= 10 ? m : ' '.repeat(m.length)`.
+- Line 35: change the regex to `/\b\d{2}\s?[A-Za-z]\s?\d{6}\b/g`.
+- Let `scanTree` accept files, and add `README.md AGENTS.md package.json scripts src` to the default folders. For `scripts` and `tests`, exclude the scanner's own pattern text and fixtures.
+
+### F10 — security (.htaccess) — LOW
+**Where:** `src/htaccess.txt:22-27`, and `:10-11` (comment).
+
+**Problem:**
+- No `Strict-Transport-Security` header, although NFR-05 says "HTTPS only". The first visit and any downgraded visit rely on the redirect alone.
+- `dist/assets/` and `dist/assets/fonts/` have no `index.html`. The comment says every folder has one.
+- The local test server hides this: for a directory without `index.html` it returns 404 (`tests/helpers/server.mjs:61-66`). On a host with directory indexes on, `/assets/` may list files. This is suspected, unverified.
+
+**EVIDENCE:**
+- `grep -rn "Strict-Transport" src docs README.md AGENTS.md` prints nothing.
+- `find dist -type d` lists `dist/assets` and `dist/assets/fonts`.
+
+**Fix:**
+- After line 27, add `Header always set Strict-Transport-Security "max-age=31536000"`, with no `includeSubDomains` or `preload` on a shared subdomain. T-22 picks up every `Header always set` line from this file automatically; add a matching regex to T-08.
+- Add `<IfModule mod_alias.c> RedirectMatch 404 ^/assets/(fonts/)?$ </IfModule>`. It needs the same AllowOverride class as the `ErrorDocument` already used. Verify the syntax on the host.
+- Add `/assets/` to the missing URLs in deployed T-17.
+
+### F11 — accessibility — LOW
+**Where:** `scripts/build.mjs:257-262` (home branch of `pager()`).
+
+**Problem:** on the home page the start links ("Read about my education", "Look at my projects") sit in a `<nav>` named `ui.pagerLabel`, which reads "Previous and next page". The page has no previous or next link, so the landmark name is wrong.
+
+**EVIDENCE:** `dist/kk/index.html`: `<nav class="pager pager-start" aria-label="Алдыңғы және келесі бет">` containing the links `Білімім туралы толығырақ` and `Жобаларыммен танысу`.
+
+**Fix:**
+- Add `ui.startLabel` ("Where to start", with kk and ru text) to the three content files.
+- Use `E(c.text('ui.startLabel'))` in the home branch at line 261.
+- The owner confirms the new wording.
+
+### F12 — maintainability (test gap) — LOW
+**Where:** `scripts/build.mjs:473-498` (`verifyOutput`) and `:535-543`. Also `tests/content.test.mjs:374-395` (`cspProblems`).
+
+**Problem:**
+- No test makes the build's own output check fail. The tests exercise their own `cspProblems`, not `verifyOutput`.
+- `build.mjs` has no exports and no `isMain` guard (`grep -c '^export' scripts/build.mjs` is 0). Importing it runs a build. The other scripts have a guard (`privacy_scan.mjs:166`, `confirm_content.mjs:69`).
+- The build's check and the test's check have drifted. The test flags iframe, object and embed; the build does not.
+
+**EVIDENCE:** `grep -n "Output check failed|verifyOutput|inline style found|third-party resource" tests/*.mjs tests/helpers/*.mjs` returns nothing.
+
+**Fix:** add one test in the T-24 style. Break a temp copy's `src/route.svg.html` with each of these: `<script>`, `style="…"`, `<img src="https://x/y.png">`, `<a href="/nope/">`, and a 300 KB comment. For each, assert exit 1 and the expected message. Optionally add an `isMain` guard and export the pure functions.
+
+### F13 — maintainability (dead and stale material) — LOW
+**EVIDENCE and fix:**
+- `build.mjs:273-275`: `itemList({year})` is never called with `year: true`. `site.css:135` `.item-year` is the same. Delete both.
+- Unused CSS: `site.css:62` `strong`, `:66` `button:focus-visible`. Confirmed by a class and tag scan of all `dist/*.html`.
+- `privacy_scan.mjs:22,183`: `basename` is imported and then silenced with `void basename;`. Remove both.
+- Stale mentions of removed JavaScript: `build.mjs:532` ("HTML + CSS + JS + all fonts"), `src/htaccess.txt:29` ("CSS, JS and the icon"), `docs/04_test_plan.md:10` ("contact script"). The last is a doc change for the owner.
+- `traceability.mjs:8-9` and `licences.mjs:3-4` use cwd-relative paths. `build.mjs` uses a root-relative `ROOT`. Resolve them from `import.meta.url`.
+- `tools/md2pdf.cjs:12` and `docs/diagrams/render_mermaid.cjs:7` hard-code the macOS Chrome path. The tests use `CHROME_PATH` (`tests/helpers/browser.mjs:4`).
+- `md2pdf.cjs:6` needs `pandoc`, which README "Requirements" does not list.
+- README and docs point to missing files: `docs/08_deployment.md` (README:93, docs/07:46,95) and `evidence/` (README folder map). This may only be because the copy is partial.
+
+### F14 — supply chain — LOW
+**Where:** `package.json:16-21`, `README.md:11` (`npm install`).
+
+**Problem:**
+- `mermaid` is used only to regenerate the diagram images. It brings 115 packages that no other dependency uses, out of 203 in the lockfile. They are installed on the machine that also holds the FTP password.
+- README says `npm install`, not `npm ci`. Ranges are `^`.
+
+**EVIDENCE:**
+- Lockfile graph script: mermaid reaches 116 packages, 115 of them exclusive. puppeteer-core reaches 25, vitest 23, axe-core 1.
+- All 203 packages are flagged `dev` and have `integrity`. The only host is `registry.npmjs.org`. The only `hasInstallScript` is `fsevents`.
+
+**Fix:**
+- Remove `mermaid` from `devDependencies`. Document diagram regeneration as an occasional step run on a separate checkout.
+- In README, tell users to run `npm ci`.
+
+### F15 — content truthfulness and privacy statement — LOW (suspected, unverified)
+**Where:** `content/en.json:45-46`, `:200`, `:227-228`. Compare `AGENTS.md:29` and `docs/07_security_review.md:83`.
+
+**Problem:**
+- Three claims are not in the AGENTS "known facts" list: "2024–2026", "Four semesters of programming, algorithms, …", and "become financially successful with them". I cannot tell whether the owner supplied them. Because `content/owner_confirmation.json` is absent, nobody has confirmed them yet. Rule 1 and R-02 apply.
+- The privacy statement says the host "may show its own security-check page" but does not mention that the check sets a cookie. NFR-04 (`docs/01:71`) says any host cookie must be disclosed there, and `docs/07:83` records the host's `__test` cookie.
+
+**EVIDENCE:** by reading only.
+
+**Fix:**
+- Owner: confirm or delete those three phrases. Suggested replacements are "Studying Information Systems since 2024" and "Build software products of my own and bring them to market". Then run `confirm_content.mjs --yes`.
+- After measuring the deployed site, add a clause to `contact.privacy.1` in all three languages: "…and may set a cookie for it".
+
+---
+
+## Not checked
+- Real-host behaviour: no network, so `.htaccess` was not run. That includes the redirect-loop risk if the proxy sends no `X-Forwarded-Proto`, headers, nested-path 404s and the host cookie. `test:deployed` was not run.
+- Safari, Firefox, a real phone and any screen reader. A VoiceOver problem with `list-style:none` on `ol.route` is suspected, unverified.
+- Quality of the Kazakh and Russian wording, and the truth of the personal facts. Font cmap coverage was not checked, and `evidence/` is absent from the copy.
+- Git history and secrets (no git in the copy), and `npm audit` (no network).
+- `docs/ai/**`, `docs/diagrams/**` and `tools/**` were only skimmed. `docs/ai/raw/04_response.txt:124` contains an "Editor note", so the "raw" files are not verbatim.
+
+I am an AI; every finding above must be verified by a human before it is applied.
+
+[Editor note by the owner's assistant: the only edit to this file is that six made-up probe strings from the reviewer's table in finding F9 (phone-like and ID-shaped test inputs) were replaced by descriptions in angle brackets, so that the repository's privacy scan finds no such literal in docs/. Everything else is verbatim.]

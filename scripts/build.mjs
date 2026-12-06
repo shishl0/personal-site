@@ -168,6 +168,14 @@ function validate(store) {
       if (new Set(urls).size > 1) problems.push(`contact.links.${i}.url must be the same in all three language files`);
     });
   }
+  // 6. a key called 'url' is an https:// address in every list (F7 of the code review: no javascript: or http: URL anywhere)
+  for (const lang of LANGS) {
+    for (const [key, value] of store[lang].flat) {
+      if (/(^|\.)url$/.test(key) && typeof value === 'string' && !/^https:\/\/\S+$/.test(value)) {
+        problems.push(`${store[lang].file}: '${key}' must be an https:// address`);
+      }
+    }
+  }
   return problems;
 }
 
@@ -255,10 +263,11 @@ function siteFooter(c, lang) {
 function pager(c, lang, page) {
   const label = E(c.text('ui.pagerLabel'));
   if (page === 'home') {
+    const startLabel = E(c.text('ui.startLabel'));
     const start = ['education', 'projects']
       .map((p) => `<li><a href="${pagePath(lang, p)}">${E(c.text(`pages.home.startLinks.${p}`))}</a></li>`)
       .join('\n        ');
-    return `    <nav class="pager pager-start" aria-label="${label}">\n      <ul>\n        ${start}\n      </ul>\n    </nav>`;
+    return `    <nav class="pager pager-start" aria-label="${startLabel}">\n      <ul>\n        ${start}\n      </ul>\n    </nav>`;
   }
   const i = PAGES.indexOf(page);
   const link = (p, rel, dirKey, cls) => `<a class="${cls}" rel="${rel}" href="${pagePath(lang, p)}"><span class="pager-dir">${E(c.text(dirKey))}</span> <span class="pager-title">${E(c.text(`nav.${p}`))}</span></a>`;
@@ -270,14 +279,13 @@ function pager(c, lang, page) {
 // ---- page bodies (the content of <main>)
 const intro = (c, page) => `    <h1>${E(c.text(`pages.${page}.h1`))}</h1>\n    <p class="lead">${H(c.text(`pages.${page}.lead`))}</p>`;
 
-function itemList(items, { year = false } = {}) {
+function itemList(items, { links = false } = {}) {
   const rows = items.map((it) => {
-    const yearHtml = year ? `<span class="item-year">${H(it.text('year'))}</span>` : '';
     let name = H(it.text('name'));
-    if (it.has('public') && it.flag('public') && it.has('url') && it.text('url').trim() !== '') {
+    if (links && it.has('public') && it.flag('public') && it.has('url') && it.text('url').trim() !== '') {
       name = `<a href="${E(it.text('url'))}" rel="noopener noreferrer">${name}</a>`;
     }
-    return `        <div class="item"><dt class="item-name">${name}${yearHtml}</dt><dd>${H(it.text('text'))}</dd></div>`;
+    return `        <div class="item"><dt class="item-name">${name}</dt><dd>${H(it.text('text'))}</dd></div>`;
   });
   return `      <dl class="items">\n${rows.join('\n')}\n      </dl>`;
 }
@@ -324,7 +332,7 @@ ${stops.join('\n')}
   },
 
   projects(c) {
-    return `${intro(c, 'projects')}\n${section('projects-heading', c.text('pages.projects.listHeading'), itemList(c.each('pages.projects.items')))}`;
+    return `${intro(c, 'projects')}\n${section('projects-heading', c.text('pages.projects.listHeading'), itemList(c.each('pages.projects.items'), { links: true }))}`;
   },
 
   plans(c) {
@@ -484,6 +492,8 @@ function verifyOutput(files, fontBytes) {
     if (/<[^>]*\son[a-z]+\s*=/i.test(html)) bad('inline event handler found (CSP forbids it)');
     if (/<script[\s>]/i.test(html)) bad('a <script> element was found; the site ships no JavaScript (C-03)');
     if (/<(link|script|img)\b[^>]*\s(href|src)="(https?:)?\/\//i.test(html.replace(/<link rel="(canonical|alternate)"[^>]*>/g, ''))) bad('third-party resource found');
+    if (/\b(?:href|src|action)\s*=\s*"\s*javascript:/i.test(html)) bad('javascript: URL found');
+    if (/<(form|iframe|object|embed|video|audio|source)\b/i.test(html)) bad('forbidden element found (form, iframe, object, embed, video, audio, source)');
     if (html.includes('@')) bad('contains an at sign: no e-mail address is published (C-03)');
     for (const m of html.matchAll(/\s(?:href|src)="(\/[^"]*)"/g)) {
       const target = m[1].split('#')[0].split('?')[0];
@@ -518,6 +528,7 @@ function main() {
   const { fontBytes } = writeSite(files);
   const { problems: outProblems, heaviest } = verifyOutput(files, fontBytes);
   if (outProblems.length > 0) {
+    rmSync(DIST, { recursive: true, force: true });   // F5: never leave a failed dist/ that the deploy script could upload
     throw new BuildError(`Output check failed (${outProblems.length}):\n${outProblems.map((p) => `  - ${p}`).join('\n')}`);
   }
 
@@ -529,7 +540,7 @@ function main() {
   console.log(`Content check: OK (3 languages, ${keyCount} keys each, identical key sets, no empty values)`);
   console.log(`Placeholders [[FACT: ...]] still in content: ${total} (${LANGS.map((l) => `${l} ${found[l].length}`).join(', ')})${total ? ' - replace them before publishing; use --strict to make this an error' : ''}`);
   console.log(`Wrote ${files.size} HTML files and assets to dist/${BASE ? ` (absolute URLs use ${BASE})` : ''}`);
-  console.log(`Page weight upper bound (largest HTML + CSS + JS + all fonts): ${(heaviest / 1024).toFixed(1)} KB, limit ${PAGE_WEIGHT_LIMIT / 1024} KB`);
+  console.log(`Page weight upper bound (largest HTML + CSS + all fonts): ${(heaviest / 1024).toFixed(1)} KB, limit ${PAGE_WEIGHT_LIMIT / 1024} KB`);
 }
 
 try {

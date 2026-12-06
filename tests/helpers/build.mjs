@@ -23,7 +23,7 @@ export function removeTempProjects() {
 /** Runs `node scripts/build.mjs [args]` in `dir`. Never touches the real dist/ (the script writes next to itself). */
 export function runBuild(dir, args = [], env = {}) {
   const r = spawnSync(process.execPath, [join(dir, 'scripts', 'build.mjs'), ...args], {
-    cwd: dir, encoding: 'utf8', env: { ...process.env, SITE_URL: '', ...env },
+    cwd: dir, encoding: 'utf8', env: { ...process.env, ...env },
   });
   return { status: r.status, stdout: r.stdout || '', stderr: r.stderr || '', output: `${r.stdout || ''}${r.stderr || ''}` };
 }

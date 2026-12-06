@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { expectNone } from './helpers/assert.mjs';
 import { checkConfirmation, hashContentFiles, readConfirmation } from '../scripts/confirm_content.mjs';
-import { scan, scanTree } from '../scripts/privacy_scan.mjs';
+import { DEFAULT_SCOPE, scan, scanTree } from '../scripts/privacy_scan.mjs';
 import { diffTrees, editContent, hashTree, listFiles, makeTempProject, removeTempProjects, runBuild } from './helpers/build.mjs';
 import {
   emptyValueProblems, flatten, get, keyParityProblems, loadContent, placeholderProblemsInContent, placeholderProblemsInTree,
@@ -287,8 +287,8 @@ describe('T-07 privacy detector', () => {
   const FAKE_EMAIL = 'fake.person@example.invalid';
   const rulesOf = (text, name = 'fixture.txt') => new Set(scan(text, name).map((f) => f.rule));
 
-  it('T-07 dist/, content/ and docs/ contain no student ID, IIN, phone, street, grade word or e-mail address [AC-14,AC-29]', () => {
-    const { files, findings } = scanTree(['dist', 'content', 'docs'], { cwd: ROOT });
+  it('T-07 dist/, content/, docs/, src/, README, AGENTS and package.json contain no student ID, IIN, phone, street, grade word or e-mail address [AC-14,AC-29]', () => {
+    const { files, findings } = scanTree(DEFAULT_SCOPE, { cwd: ROOT });
     expect(files, 'files scanned').toBeGreaterThan(40);
     const lines = findings.map((f) => `${f.file}:${f.line} [${f.rule}] ${f.excerpt}`);
     expectNone(lines, 'private-detail finding (excerpts are redacted; see scripts/privacy_scan.mjs)');
@@ -311,6 +311,12 @@ describe('T-07 privacy detector', () => {
     expect(JSON.stringify(findings)).not.toContain(FAKE_EMAIL);
   });
 
+  it('T-07 positive control (review F9): a lower-case or spaced fake ID and a dotted fake phone number are flagged, a version number is not [AC-29]', () => {
+    for (const [text, rule] of [['id 99x000000', 'student-id'], ['id 99 X 000000', 'student-id'], ['call 000.000.00.00 now', 'phone'], ['call +7.000.000.00.00 now', 'phone']]) {
+      expect(rulesOf(text, 'dist/fixture.html').has(rule), `${JSON.stringify(text)}: ${rule} not flagged`).toBe(true);
+    }
+    expect(scan('vitest 5.1.2 and node 24.10.0 and puppeteer-core 25.19.0', 'docs/fixture.md'), 'version numbers are no phone numbers').toEqual([]);
+  });
   it('T-07 positive control: every other pattern fires on a fake value, and a scan of a temporary folder exits with a finding [AC-29]', () => {
     const cases = {
       'iin-12-digits': 'number 000000000000 here',
@@ -950,6 +956,70 @@ describe('T-27 list content', () => {
           if (JSON.stringify(current) !== JSON.stringify([pagePath(lang, slug)])) problems.push(`${pagePath(lang, slug)}: ${sel} aria-current="page" is on ${JSON.stringify(current)}`);
         }
       }
+    }
+    expectNone(problems);
+  });
+});
+
+// ================================================================ T-28 (added after the code review, finding F3)
+describe('T-28 education page', () => {
+  const MAJOR = { kk: 'Ақпараттық жүйелер', ru: 'Информационные системы', en: 'Information Systems' };
+  it('T-28 the education page names KBTU, the major and the enrolment year and says that the previous school is not published, in all three languages [AC-07]', () => {
+    const problems = [];
+    for (const lang of LANGS) {
+      const { root } = page(`/${lang}/education/`);
+      const rows = queryAll(root, 'dl.facts > div');
+      if (rows.length !== 4) { problems.push(`/${lang}/education/: ${rows.length} fact rows, expected 4`); continue; }
+      const text = rows.map((r) => textOf(r));
+      if (!text[0].includes('KBTU')) problems.push(`/${lang}/education/: first row does not name KBTU: ${text[0]}`);
+      if (!text[1].includes(MAJOR[lang])) problems.push(`/${lang}/education/: second row does not name the major "${MAJOR[lang]}": ${text[1]}`);
+      if (!text[2].includes('2024')) problems.push(`/${lang}/education/: third row does not give the year 2024: ${text[2]}`);
+      // the fourth row says the school is not published, and gives no school name: it is short and contains no digit
+      if (text[3].length > 80 || /\d/.test(text[3])) problems.push(`/${lang}/education/: fourth row is not a short "not published" statement: ${text[3]}`);
+      const lead = textOf(query(root, 'p.lead'));
+      if (!lead.includes('KBTU')) problems.push(`/${lang}/education/: the lead does not name KBTU`);
+    }
+    expectNone(problems);
+  });
+});
+
+// ================================================================ T-29 (added after the code review, findings F5, F7, F12)
+describe('T-29 the build refuses bad data and bad output', () => {
+  it('T-29 a link-like value in a list other than the projects is never rendered as a link, and a url that is not https stops the build [AC-22,AC-24]', () => {
+    const ok = makeTempProject();
+    for (const lang of LANGS) {
+      editContent(ok, lang, (d) => { d.pages.plans.studyPlans[0].public = true; d.pages.plans.studyPlans[0].url = 'https://example.org/'; });
+    }
+    const r1 = runBuild(ok);
+    expect(r1.status, r1.output).toBe(0);
+    const plans = readFileSync(join(ok, 'dist', 'en', 'plans', 'index.html'), 'utf8');
+    expect(plans, 'plans must not render a link from public/url').not.toContain('https://example.org/');
+
+    const bad = makeTempProject();
+    for (const lang of LANGS) editContent(bad, lang, (d) => { d.pages.plans.studyPlans[0].url = 'javascript:alert(1)'; });
+    const r2 = runBuild(bad);
+    expect(r2.status, r2.output).toBe(1);
+    expect(r2.output).toContain("'pages.plans.studyPlans.0.url' must be an https:// address");
+  });
+
+  it('T-29 the output check of the build fails on each kind of bad markup and does not leave a dist/ behind [NFR-05,AC-25]', () => {
+    const cases = [
+      ['<script>1</script>', 'a <script> element was found'],
+      ['<p style="color:red">x</p>', 'inline style found'],
+      ['<img src="https://x.invalid/y.png" alt="">', 'third-party resource found'],
+      ['<a href="/nope/">x</a>', "link or asset '/nope/' does not exist"],
+      ['<a href="javascript:void(0)">x</a>', 'javascript: URL found'],
+      ['<iframe src="/"></iframe>', 'forbidden element found'],
+    ];
+    const problems = [];
+    for (const [fragment, message] of cases) {
+      const dir = makeTempProject();
+      const svg = join(dir, 'src', 'route.svg.html');
+      writeFileSync(svg, `${readFileSync(svg, 'utf8')}\n${fragment}\n`);
+      const r = runBuild(dir);
+      if (r.status !== 1) problems.push(`${fragment}: exit code ${r.status}, expected 1`);
+      if (!r.output.includes(message)) problems.push(`${fragment}: message does not contain "${message}": ${r.output.slice(0, 250)}`);
+      if (existsSync(join(dir, 'dist'))) problems.push(`${fragment}: a dist/ folder was left behind`);
     }
     expectNone(problems);
   });

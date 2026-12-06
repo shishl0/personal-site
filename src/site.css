@@ -52,6 +52,7 @@ body {
   font-size: var(--step-0);
   font-weight: 400;
   line-height: 1.6;
+  overflow-wrap: anywhere;   /* a long Kazakh word must wrap instead of widening the page when text is enlarged (review F4) */
 }
 h1, h2, h3 { margin: 0; font-family: var(--font-head); font-weight: 600; line-height: 1.2; color: var(--spruce); overflow-wrap: break-word; }
 h1 { margin-bottom: 1rem; font-size: var(--step-2); }
@@ -59,11 +60,10 @@ h2 { margin: 2.5rem 0 1rem; font-size: var(--step-1); }
 p { margin: 0 0 1rem; }
 ul, ol, dl { margin: 0; padding: 0; }
 dd { margin: 0; }
-strong { font-weight: 600; }
 
 a { color: var(--alatau); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 a:hover { text-decoration-thickness: 2px; }
-a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid #1F5F7F; outline-offset: 2px; }
+a:focus-visible, summary:focus-visible { outline: 3px solid #1F5F7F; outline-offset: 2px; }
 
 mark.fact { padding: 0 0.25em; background: var(--tint); color: var(--spruce); border-bottom: 2px dashed var(--scree); } /* a placeholder that still waits for the owner */
 
@@ -87,7 +87,7 @@ a.site-name:hover { text-decoration: underline; }
 
 .menu { position: relative; }
 .menu > summary {
-  position: absolute; top: -50px; right: 1rem;
+  position: static; margin: 0.25rem 1rem 0.5rem auto; width: fit-content;   /* own row: with text enlarged to 200 % it can no longer cover the site name (review F4) */
   display: flex; align-items: center; gap: 0.6rem;
   min-height: var(--target); min-width: var(--target); padding: 0 1rem;
   border: 2px solid var(--spruce); border-radius: 2px;
@@ -110,8 +110,8 @@ a.site-name:hover { text-decoration: underline; }
 }
 .nav-main { display: none; }  /* desktop copy of the navigation; the phone uses the disclosure above */
 
-.lang ul { display: flex; border-top: 1px solid var(--tint); }
-.lang li { flex: 1 1 0; }
+.lang ul { display: flex; flex-wrap: wrap; border-top: 1px solid var(--tint); }
+.lang li { flex: 1 1 auto; }
 .lang a, .lang [aria-current] {
   display: flex; align-items: center; justify-content: center;
   min-height: var(--target); padding: 0 0.5rem; text-align: center;
@@ -132,7 +132,6 @@ main > .wide { max-width: 58rem; }
 dt { font-weight: 600; overflow-wrap: break-word; }
 dd { overflow-wrap: break-word; }
 .items dd { margin-top: 0.25rem; }
-.item-year { margin-left: 0.5em; color: var(--scree); font-weight: 400; }
 .item-name a { display: inline-flex; align-items: center; min-height: var(--target); }
 .note { color: var(--scree); }
 

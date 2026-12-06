@@ -216,6 +216,30 @@ describe('T-13 responsive layout', () => {
     expectNone(problems);
   });
 
+  it('T-13 with the text enlarged to 150 % and 200 % at 390 and 320 px: no horizontal scroll and the menu button does not cover the site name [NFR-01,NFR-02]', async () => {
+    const problems = [];
+    for (const width of [390, 320]) {
+      const p = await newPage(browser, { ...MOBILE, width });
+      await p.setBypassCSP(true);   // only to inject the enlarged font size; the real pages keep their CSP
+      try {
+        for (const pct of [150, 200]) {
+          for (const { path } of CONTENT_PAGES) {
+            await open(p, `${server.url}${path}`);
+            await p.addStyleTag({ content: `html{font-size:${pct}% !important}` });
+            const m = await p.evaluate(() => {
+              const name = document.querySelector('.site-name').getBoundingClientRect();
+              const menu = document.querySelector('details.menu summary').getBoundingClientRect();
+              const overlap = !(menu.right <= name.left || menu.left >= name.right || menu.bottom <= name.top || menu.top >= name.bottom);
+              return { scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth, overlap };
+            });
+            if (m.scrollWidth > m.innerWidth) problems.push(`${path} @${width}px, text ${pct}%: scrollWidth ${m.scrollWidth} > ${m.innerWidth}`);
+            if (m.overlap) problems.push(`${path} @${width}px, text ${pct}%: the menu button covers the site name`);
+          }
+        }
+      } finally { await p.close(); }
+    }
+    expectNone(problems);
+  });
   it('T-13 at 390 px the menu button, every visible navigation link and the language selector are at least 44 x 44 px [AC-10]', async () => {
     const p = await newPage(browser, MOBILE);
     const problems = [];

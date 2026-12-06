@@ -10,7 +10,7 @@ Built with an AI coding assistant (Claude Code, model Claude Sonnet 5.5) as a un
 
 ## Requirements
 
-Node.js 20 or newer. The site itself has **no runtime dependencies**. The tests and diagram tools are development-only (`npm install` installs Vitest, puppeteer-core, axe-core and Mermaid); the tests also need Google Chrome installed (path via `CHROME_PATH`, default is the macOS location).
+Node.js 20 or newer. The site itself has **no runtime dependencies**. The tests and diagram tools are development-only (`npm ci` installs exactly the locked versions of Vitest, puppeteer-core, axe-core and Mermaid; Mermaid is needed only to redraw the diagrams in `docs/diagrams/`, which needs `pandoc` and Chrome too, as does `tools/md2pdf.cjs`); the tests also need Google Chrome installed (path via `CHROME_PATH`, default is the macOS location).
 
 ## Commands
 
@@ -85,9 +85,9 @@ Where a personal fact is needed and the owner has not given it, the content file
 
 ## Deployment (InfinityFree, free subdomain)
 
-1. `SITE_URL=https://<your-subdomain> npm run build -- --strict`, then `npm test`, then check the pages in a browser.
+1. `export SITE_URL=https://<your-subdomain>` (origin only), then `npm run build -- --strict && npm test`, then check the pages in a browser. Keep `SITE_URL` exported for the whole release: `npm test` rebuilds `dist/` and must build with the same absolute URLs that will be uploaded.
 2. The owner creates the hosting account and the free subdomain and types every password personally. Never put a password, FTP login or token into this repository, a chat or a file (`.gitignore` excludes `.env*`, `*.pem` and `deploy.local.*`).
-3. Upload the **contents** of `dist/` (not the folder itself) into `htdocs`: with `scripts/deploy_ftp.sh <host> <user>` or with the File Manager, including the hidden file `.htaccess`.
+3. Upload the **contents** of `dist/` (not the folder itself) into `htdocs`: with `SITE_URL=https://<your-subdomain> scripts/deploy_ftp.sh <host> <user>` (it rebuilds strictly first and **requires** FTP over TLS: if the host cannot do it, the upload stops) or with the File Manager, including the hidden file `.htaccess`.
 4. Run `BASE_URL=https://<your-subdomain> npm run test:deployed` and look at the site on a phone.
 5. The site assumes it lives at the **root** of its (sub)domain, because all links are root-relative. The free subdomain's certificate covers the plain subdomain only, not `www.` and not sub-subdomains.
 6. The free host runs its own browser check (a JavaScript cookie and one redirect with `?i=1`). It is the host's behaviour, not the site's; it is recorded in `docs/08_deployment.md` as a limitation.

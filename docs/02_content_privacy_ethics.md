@@ -74,11 +74,14 @@ The owner confirms each page's final text in all three languages by reading it. 
 | home | introduction, four waypoints | — | — |
 | education | major, year, "school not published" sentence | — | — |
 | subjects | the 10 subjects and what each really covered | — | — |
-| interests | ethical hacking, building products, achievements sentence, work with 1C | — | — |
+| interests | ethical hacking (the only hobby), the achievements sentence ("none"), work with 1C | — | — |
 | projects | the two projects and their descriptions | — | — |
 | plans | wording of the three plans | — | — |
 | contact | GitHub contact text, privacy statement | — | — |
 | Kazakh and Russian wording | read by the owner (native Kazakh; Russian second language) | — | — |
+| **Derived statements** (not given word for word by the owner; the owner keeps or deletes each) | (1) the route period "2024–2026" and "four semesters" (worked out from the enrolment year and the number of finished semesters); (2) the plan "become financially successful" (a softer wording of the owner's own "get rich"); (3) "Software Engineering course" and "as the course asked" in the project texts; (4) the AI tool and model named in the footer (Claude Code, Claude Sonnet 5.5); (5) "free hosting provider" in the privacy statement | — | — |
+
+**How the confirmation is made.** `node scripts/confirm_content.mjs --yes` is typed by the owner in a terminal after reading the three files. A program cannot prove who typed it (a code review, finding F6, pointed this out: a TTY check would be false assurance, because any process can allocate a terminal). So the control is a rule of the process: the assistant does not run `--yes`; the owner types it in a terminal tab.
 
 ## 5. Safe contact method
 

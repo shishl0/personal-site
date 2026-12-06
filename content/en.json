@@ -12,6 +12,7 @@
     "navLabel": "Main navigation",
     "langLabel": "Language",
     "pagerLabel": "Previous and next page",
+    "startLabel": "Where to start",
     "previous": "Previous page",
     "next": "Next page",
     "chooseLanguage": "Choose a language",

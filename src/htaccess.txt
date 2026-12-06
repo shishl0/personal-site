@@ -25,13 +25,14 @@ ErrorDocument 404 /404.html
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "no-referrer"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Strict-Transport-Security "max-age=31536000"
 
-  # Cache: fonts never change under the same name; CSS, JS and the icon may change
+  # Cache: fonts never change under the same name; CSS and the icon may change
   # (file names are not hashed), so they are kept for one day; HTML is always revalidated.
   <FilesMatch "\.woff2$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
-  <FilesMatch "\.(css|js|svg)$">
+  <FilesMatch "\.(css|svg)$">
     Header set Cache-Control "public, max-age=86400"
   </FilesMatch>
   <FilesMatch "\.html$">

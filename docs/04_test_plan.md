@@ -7,7 +7,7 @@ Written before the tests were run. Results are **not** in this file; they are in
 | Level | Tool | What it checks |
 |---|---|---|
 | Content and build | Vitest on `dist/` after `npm run build` | structure, metadata, key parity, placeholders, private patterns, CSP-compatibility, link/asset integrity |
-| Real browser | Puppeteer + installed Google Chrome 158 (desktop 1280 × 800, mobile emulation 390 × 844) | navigation, language switching, layout at 5 widths, menu, contact script, focus, reduced motion, network and storage behaviour, glyph rendering |
+| Real browser | Puppeteer + installed Google Chrome 158 (desktop 1280 × 800, mobile emulation 390 × 844) | navigation, language switching, layout at 5 widths, menu, GitHub contact link, focus, reduced motion, network and storage behaviour, glyph rendering |
 | Accessibility | axe-core in the same browser | WCAG 2.x A/AA rules on every page at desktop and mobile size |
 | Deployed site | the same browser tests with `BASE_URL=https://…` | HTTPS, redirect, headers, real 404, every URL and asset on the host |
 | Manual | a second person on their own device | first-use success, language switching, readability of Kazakh, defects |
@@ -45,9 +45,12 @@ Rule: a failing test is recorded with its output, fixed (code or test, with the 
 | T-25 | Footer: every page names the AI tool and model and says the owner decides the facts, in the page language | Vitest | AC-30, FR-16 |
 | T-26 | No hard-coded visible text in templates/build script (every text node of a page is found in the page's content file) and the route list has 4 items with `aria-hidden` SVG | Vitest | AC-24, AC-20, FR-14 |
 | T-27 | Every content page has at least one non-empty list item for interests, plans and subjects (6–10 subjects) in every language | Vitest | AC-21, AC-08, AC-06 |
-| M-01 | Manual test with another person on their own device (tasks: choose a language, find the school and the major, switch to another language on that page, find how to contact) | Manual | US-01 … US-06 |
+| T-28 | *(added after the code review, F3)* The education page names KBTU, the major and the year 2024 and says the previous school is not published, in all three languages | Vitest | AC-07, FR-05 |
+| T-29 | *(added after the code review, F5, F7, F12)* A url that is not https stops the build; a link-like value outside the projects list is not rendered; the build's own output check fails on script, inline style, third-party resource, dangling link, javascript: URL and forbidden elements and leaves no dist/ | Vitest | AC-22, AC-24, NFR-05, AC-25 |
+| M-01 | Manual test with another person on their own device (tasks: choose a language, find the university and the major, switch to another language on that page, find how to contact) | Manual | US-01 … US-06 |
 | M-02 | Real phone check of layout and menu (if a phone is available) | Manual | NFR-01 |
 | M-03 | Second browser (Safari or Firefox) visual check | Manual | NFR-09 |
+| M-04 | *(added after the code review, F8)* NFR-02 checklist: keyboard-only pass of one page per template (Tab order, focus visible, skip link, menu opens with Enter and Space), reflow at 320 px / 400 % browser zoom, text enlarged to 200 % without overlap (automated part: T-13), one screen-reader pass per language if a screen reader is available | Manual | NFR-02 |
 
 ## Entry and exit criteria
 

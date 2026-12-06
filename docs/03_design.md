@@ -52,7 +52,7 @@ Seven pages × three languages + root + 404 = **23 HTML files**. Page slugs are 
 
 ## 7. Low-fidelity wireframes
 
-Desktop uses a **left margin column** for name, navigation and language; the content column is about 68 characters wide. The home page's one memorable element is the **route**: a ridge line (inspired by the Alatau ridge above Almaty) that is drawn once when the page loads and passes four waypoints — school, KBTU, now, next. The same four waypoints are a real text list, so nothing depends on the drawing.
+Desktop uses a **left margin column** for name, navigation and language; the content column is about 68 characters wide. The home page's one memorable element is the **route**: a ridge line (inspired by the Alatau ridge above Almaty) that is drawn once when the page loads and passes four waypoints — 2024 (entering KBTU), 2024–2026 (four semesters), now and next. The previous school is not a waypoint because the owner does not publish it (change C-02). The same four waypoints are a real text list, so nothing depends on the drawing.
 
 | Desktop home | Desktop content page |
 |---|---|

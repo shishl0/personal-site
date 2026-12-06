@@ -19,7 +19,7 @@
 // No dependencies: node:fs and node:path only. Contains no real identifier.
 
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { basename, extname, join, relative, resolve } from 'node:path';
+import { extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // ---------------------------------------------------------------- patterns
@@ -32,7 +32,7 @@ const VALUE = '[\\s:=—–-]{0,4}(?:is|of|составляет|-)?\\s*\\d';   /
 
 const RULES_ALL = [
   // student-ID shape, e.g. two digits, one capital letter, six digits
-  { rule: 'student-id', re: /\b\d{2}[A-Z]\d{6}\b/g },
+  { rule: 'student-id', re: /\b\d{2}\s?[A-Za-z]\s?\d{6}\b/g },   // also lower case and with spaces (review F9)
   // a 12-digit number (IIN-like). In prose a whole path segment (a temporary-folder id such as /tmp/x/123456789012/y) is not one.
   { rule: 'iin-12-digits', re: /\b\d{12}\b/g, skip: (text, i, m, prose) => prose && text[i - 1] === '/' && text[i + m.length] === '/' },
   // the words IIN / ИИН / ЖСН used as a label for a value
@@ -66,19 +66,25 @@ const PHONE_KZ_RU = [
 const PHONE_GENERIC = /(?<![\w.+/#-])\+?\(?\d[\d \t\u00a0\-().]{8,22}\d(?![\w])/g;                // 10-15 digits with separators
 
 // values that look like numbers but are not phone numbers: they are blanked before the phone rules run
+const VERSION_RE = /\bv?\d+(?:\.\d+){1,3}(?:-[\w.]+)?(?!\d|\.\d)/g;   // not followed by another dotted group: "7.000.000.00.00" is no version
+// a dotted number shaped like a phone number (3.3.2.2 or 3.3.4 digits) stays visible to the phone rules; real versions such as 158.0.8127.108 do not have this shape
+const DOTTED_PHONE = /^v?(?:\d{3}\.\d{3}\.\d{2}\.\d{2}|\d{3}\.\d{3}\.\d{4})$/;
 const ALLOW_LIST = [
   /\b[0-9a-fA-F]{32,}\b/g,                                                                     // sha256 / md5 hashes
   /\b\d{4}-\d{2}-\d{2}(?:[T\s]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?(?!\d)/g,   // ISO dates and times
-  /\bv?\d+(?:\.\d+){1,3}(?:-[\w.]+)?(?!\d)/g,                                                   // versions 1.2.3, decimals
+  VERSION_RE,                                                                                   // versions 1.2.3, decimals (except numbers shaped like a dotted phone number)
   /\bU\+[0-9A-Fa-f?]+(?:-[0-9A-Fa-f]+)?/g,                                                      // unicode ranges in CSS
   /\b(?:19|20)\d{2}(?:\s*[–-]\s*(?:19|20)\d{2})?\b/g,                                           // years and year ranges
 ];
 
 const TEXT_EXTENSIONS = new Set(['.html', '.htm', '.css', '.js', '.mjs', '.cjs', '.json', '.md', '.mmd', '.txt', '.svg', '.xml', '.csv', '.py', '.sh', '.yml', '.yaml', '.htaccess', '.cfg', '.toml', '']);
 
-const isProse = (fileName) => /(^|[\\/])docs[\\/]/.test(String(fileName).replace(/^\.[\\/]/, ''));
+/** What `node scripts/privacy_scan.mjs` and test T-07 scan: the site, its content, the documents and the files that go to the public repository. */
+export const DEFAULT_SCOPE = ['dist', 'content', 'docs', 'src', 'README.md', 'AGENTS.md', 'package.json'];
 
-const blank = (text, re) => text.replace(re, (m) => ' '.repeat(m.length));
+const isProse = (fileName) => /(^|[\\/])docs[\\/]|(^|[\\/])(README|AGENTS)\.md$/.test(String(fileName).replace(/^\.[\\/]/, ''));
+
+const blank = (text, re, keep = () => false) => text.replace(re, (m) => (keep(m) ? m : ' '.repeat(m.length)));
 
 const redact = (s) => `${[...s].slice(0, 2).join('')}…[${[...s].length} chars]`;
 
@@ -114,7 +120,7 @@ export function scan(text, fileName = '<text>') {
 
   // phone numbers: first blank everything on the allow-list (same length, so line numbers stay right)
   let masked = text;
-  for (const re of ALLOW_LIST) masked = blank(masked, re);
+  for (const re of ALLOW_LIST) masked = blank(masked, re, re === VERSION_RE ? (m) => DOTTED_PHONE.test(m) : undefined);
   for (const { rule, re } of PHONE_KZ_RU) for (const m of masked.matchAll(re)) add(rule, m.index, m[0]);
   for (const m of masked.matchAll(PHONE_GENERIC)) {
     const digits = m[0].replace(/\D/g, '');
@@ -126,7 +132,7 @@ export function scan(text, fileName = '<text>') {
 /** Text that a human would read from a file: for SVG only the text nodes (path data is full of numbers). */
 function readableText(path) {
   const raw = readFileSync(path, 'utf8');
-  return extname(path).toLowerCase() === '.svg' ? raw.replace(/<[^>]*>/g, ' ') : raw;
+  return extname(path).toLowerCase() === '.svg' ? raw.replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]*>/g, ' ') : raw;
 }
 
 function listTextFiles(dir) {
@@ -151,7 +157,7 @@ export function scanTree(folders, { cwd = process.cwd() } = {}) {
   for (const folder of folders) {
     const dir = resolve(cwd, folder);
     if (!existsSync(dir)) { findings.push({ file: folder, line: 0, rule: 'missing-folder', excerpt: 'folder does not exist' }); continue; }
-    for (const file of listTextFiles(dir)) {
+    for (const file of statSync(dir).isFile() ? [dir] : listTextFiles(dir)) {
       files += 1;
       let text;
       try { text = readableText(file); } catch { continue; }
@@ -168,7 +174,7 @@ if (isMain) {
   const args = process.argv.slice(2);
   const json = args.includes('--json');
   const folders = args.filter((a) => !a.startsWith('--'));
-  if (folders.length === 0) folders.push('dist', 'content', 'docs');
+  if (folders.length === 0) folders.push(...DEFAULT_SCOPE);
   const { files, findings } = scanTree(folders);
   if (json) {
     console.log(JSON.stringify({ folders, files, findings }, null, 2));
@@ -180,4 +186,3 @@ if (isMain) {
   }
   process.exit(findings.length === 0 ? 0 : 1);
 }
-void basename;
