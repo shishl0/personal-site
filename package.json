@@ -1,0 +1,14 @@
+{
+  "name": "kanat-bizhan-site",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Personal website of Kanat Bizhan in Kazakh, Russian and English. Static site generated from JSON content.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {}
+}

@@ -1,0 +1,190 @@
+{
+  "meta": {
+    "lang": "en",
+    "langName": "English",
+    "siteName": "Kanat Bizhan",
+    "siteTagline": "Personal website · KBTU, Almaty",
+    "aiNote": "This website was built with an AI coding assistant ([[FACT: name of the AI tool and model used]]). The owner decided what is published, and every fact about the person comes from the owner."
+  },
+  "ui": {
+    "skipLink": "Skip to content",
+    "menu": "Menu",
+    "navLabel": "Main navigation",
+    "langLabel": "Language",
+    "pagerLabel": "Previous and next page",
+    "previous": "Previous page",
+    "next": "Next page",
+    "chooseLanguage": "Choose a language",
+    "privacyLink": "Privacy",
+    "copyright": "© 2026 Kanat Bizhan",
+    "copyButton": "Copy address",
+    "copied": "Address copied.",
+    "copyFailed": "Could not copy the address. Select the text and copy it yourself."
+  },
+  "nav": {
+    "home": "Home",
+    "education": "Education",
+    "subjects": "Subjects",
+    "interests": "Interests",
+    "projects": "Projects",
+    "plans": "Plans",
+    "contact": "Contact"
+  },
+  "pages": {
+    "home": {
+      "title": "Kanat Bizhan — personal website, KBTU",
+      "description": "Personal website of Kanat Bizhan: studies at KBTU in Almaty, subjects, interests, projects, plans and contact details.",
+      "h1": "I am Kanat Bizhan, and I study at KBTU",
+      "lead": "[[FACT: one-sentence introduction written by the owner]]",
+      "about": "This site is about my education, subjects, interests, projects and plans. It is available in Kazakh, Russian and English.",
+      "routeHeading": "My route",
+      "routeNote": "One path in four stages: school, KBTU, now and next.",
+      "route": [
+        {
+          "label": "School",
+          "text": "[[FACT: one or two sentences about the previous high school, name only, no city and no teachers]]"
+        },
+        {
+          "label": "KBTU",
+          "text": "[[FACT: one or two sentences about the studies at KBTU: major and year]]"
+        },
+        {
+          "label": "Now",
+          "text": "[[FACT: what the owner is doing now, one or two sentences]]"
+        },
+        {
+          "label": "Next",
+          "text": "[[FACT: the next planned step, one or two sentences]]"
+        }
+      ],
+      "startLinks": {
+        "education": "Read about my education",
+        "projects": "Look at my projects"
+      }
+    },
+    "education": {
+      "title": "Education — Kanat Bizhan",
+      "description": "Where Kanat Bizhan studies: KBTU in Almaty, the major, the year of study and the previous high school.",
+      "h1": "Education",
+      "lead": "I study at the Kazakh-British Technical University (KBTU) in Almaty. This page gives my major, my year of study and my previous school.",
+      "factsHeading": "At a glance",
+      "facts": [
+        {
+          "term": "University",
+          "detail": "Kazakh-British Technical University (KBTU), Almaty"
+        },
+        {
+          "term": "Major",
+          "detail": "[[FACT: major (study programme) at KBTU]]"
+        },
+        {
+          "term": "Year of study",
+          "detail": "[[FACT: current year of study at KBTU]]"
+        },
+        {
+          "term": "Previous high school",
+          "detail": "[[FACT: name of the previous high school, name only, no city and no teachers]]"
+        }
+      ]
+    },
+    "subjects": {
+      "title": "Subjects — Kanat Bizhan",
+      "description": "Completed subjects, with one sentence on what each course really covered. Grades are not published.",
+      "h1": "Subjects",
+      "lead": "This page lists completed subjects, each with one sentence about what the course really covered. Grades are not published on this site.",
+      "listHeading": "Completed subjects",
+      "items": [
+        {
+          "name": "[[FACT: name of a completed subject]]",
+          "text": "[[FACT: one sentence on what this subject really covered]]"
+        }
+      ]
+    },
+    "interests": {
+      "title": "Interests and achievements — Kanat Bizhan",
+      "description": "Hobbies, achievements and extracurricular activities of Kanat Bizhan.",
+      "h1": "Interests and achievements",
+      "lead": "Here are my hobbies, achievements and activities outside the classroom.",
+      "hobbiesHeading": "Hobbies",
+      "hobbies": [
+        {
+          "name": "[[FACT: name of a hobby]]",
+          "text": "[[FACT: one sentence about this hobby]]"
+        }
+      ],
+      "achievementsHeading": "Achievements",
+      "achievements": [
+        {
+          "name": "[[FACT: title of an achievement]]",
+          "year": "[[FACT: year of the achievement]]",
+          "text": "[[FACT: one sentence about the achievement]]"
+        }
+      ],
+      "activitiesHeading": "Activities outside the classroom",
+      "activities": [
+        {
+          "name": "[[FACT: name of an extracurricular activity]]",
+          "text": "[[FACT: one sentence about the activity]]"
+        }
+      ]
+    },
+    "projects": {
+      "title": "Projects — Kanat Bizhan",
+      "description": "Projects of Kanat Bizhan and other evidence of skills. A link is shown only for public projects.",
+      "h1": "Projects",
+      "lead": "Projects and other evidence of what I can do. A link appears only for projects that are public; the others have a description only.",
+      "listHeading": "Projects and evidence of skills",
+      "items": [
+        {
+          "name": "[[FACT: project name]]",
+          "text": "[[FACT: one sentence about the project]]",
+          "public": false
+        }
+      ]
+    },
+    "plans": {
+      "title": "Plans — Kanat Bizhan",
+      "description": "Study and career plans of Kanat Bizhan.",
+      "h1": "Plans",
+      "lead": "This page describes my plans for further study and for my career.",
+      "note": "Plans can change: this page shows how things look now.",
+      "studyHeading": "Study plans",
+      "studyPlans": [
+        {
+          "name": "[[FACT: short title of a study plan]]",
+          "text": "[[FACT: one sentence describing this study plan]]"
+        }
+      ],
+      "careerHeading": "Career plans",
+      "careerPlans": [
+        {
+          "name": "[[FACT: short title of a career plan]]",
+          "text": "[[FACT: one sentence describing this career plan]]"
+        }
+      ]
+    },
+    "contact": {
+      "title": "Contact — Kanat Bizhan",
+      "description": "How to contact Kanat Bizhan by e-mail, and what this website does and does not publish.",
+      "h1": "Contact",
+      "lead": "The best way to reach me is e-mail. I do not publish a phone number or a home address."
+    }
+  },
+  "contact": {
+    "emailHeading": "E-mail",
+    "emailUser": "[[FACT: part of the contact e-mail address before the at sign]]",
+    "emailDomain": "[[FACT: domain of the contact e-mail address, after the at sign]]",
+    "noScriptNote": "JavaScript is off: to get the address, replace “(at)” with the at sign.",
+    "privacyHeading": "Privacy",
+    "privacy": [
+      "This site sets no cookies, stores nothing in your browser, has no analytics and loads nothing from other websites.",
+      "It publishes only what the owner chose to publish: no phone number, address, student number, grades or documents.",
+      "If you write to the contact address, the message stays with the owner and is deleted when it is no longer needed."
+    ]
+  },
+  "notFound": {
+    "heading": "Page not found",
+    "text": "This address does not lead to a page on this site. Choose a language and go to the home page.",
+    "homeLink": "Open the home page in English"
+  }
+}

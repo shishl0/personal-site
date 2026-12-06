@@ -1,0 +1,190 @@
+{
+  "meta": {
+    "lang": "kk",
+    "langName": "Қазақша",
+    "siteName": "Kanat Bizhan",
+    "siteTagline": "Жеке сайт · KBTU, Алматы",
+    "aiNote": "Бұл сайт жасанды интеллект негізіндегі бағдарламалау көмекшісінің көмегімен жасалды ([[FACT: name of the AI tool and model used]]). Не жариялайтынын сайттың иесі өзі шешті, адам туралы барлық мәліметті де иесінің өзі берді."
+  },
+  "ui": {
+    "skipLink": "Мазмұнға өту",
+    "menu": "Мәзір",
+    "navLabel": "Негізгі навигация",
+    "langLabel": "Тіл",
+    "pagerLabel": "Алдыңғы және келесі бет",
+    "previous": "Алдыңғы бет",
+    "next": "Келесі бет",
+    "chooseLanguage": "Тілді таңдаңыз",
+    "privacyLink": "Құпиялылық",
+    "copyright": "© 2026 Kanat Bizhan",
+    "copyButton": "Мекенжайды көшіру",
+    "copied": "Мекенжай көшірілді.",
+    "copyFailed": "Көшіру мүмкін болмады. Мәтінді өзіңіз белгілеп, көшіріп алыңыз."
+  },
+  "nav": {
+    "home": "Басты бет",
+    "education": "Білім",
+    "subjects": "Пәндер",
+    "interests": "Қызығушылықтар",
+    "projects": "Жобалар",
+    "plans": "Жоспарлар",
+    "contact": "Байланыс"
+  },
+  "pages": {
+    "home": {
+      "title": "Kanat Bizhan — жеке сайт, KBTU",
+      "description": "Kanat Bizhan-ның жеке сайты: KBTU университетіндегі (Алматы) білімі, пәндері, қызығушылықтары, жобалары, жоспарлары және байланыс мәліметтері.",
+      "h1": "Мен Kanat Bizhan, KBTU университетінде оқимын",
+      "lead": "[[FACT: one-sentence introduction written by the owner]]",
+      "about": "Бұл сайт менің білімім, пәндерім, қызығушылықтарым, жобаларым және жоспарларым туралы. Ол қазақ, орыс және ағылшын тілдерінде қолжетімді.",
+      "routeHeading": "Менің жолым",
+      "routeNote": "Бір жолдың төрт кезеңі: мектеп, KBTU, қазір және келесі қадам.",
+      "route": [
+        {
+          "label": "Мектеп",
+          "text": "[[FACT: one or two sentences about the previous high school, name only, no city and no teachers]]"
+        },
+        {
+          "label": "KBTU",
+          "text": "[[FACT: one or two sentences about the studies at KBTU: major and year]]"
+        },
+        {
+          "label": "Қазір",
+          "text": "[[FACT: what the owner is doing now, one or two sentences]]"
+        },
+        {
+          "label": "Келесі қадам",
+          "text": "[[FACT: the next planned step, one or two sentences]]"
+        }
+      ],
+      "startLinks": {
+        "education": "Білімім туралы оқу",
+        "projects": "Жобаларыммен танысу"
+      }
+    },
+    "education": {
+      "title": "Білім — Kanat Bizhan",
+      "description": "Kanat Bizhan қайда оқиды: Алматыдағы KBTU, мамандық, оқу курсы және бұрынғы мектеп.",
+      "h1": "Білім",
+      "lead": "Мен Алматыдағы Қазақстан-Британ техникалық университетінде (KBTU) оқимын. Бұл бетте мамандығым, оқу курсым және бұрынғы мектебім көрсетілген.",
+      "factsHeading": "Қысқаша",
+      "facts": [
+        {
+          "term": "Университет",
+          "detail": "Қазақстан-Британ техникалық университеті (KBTU), Алматы"
+        },
+        {
+          "term": "Мамандық",
+          "detail": "[[FACT: major (study programme) at KBTU]]"
+        },
+        {
+          "term": "Оқу курсы",
+          "detail": "[[FACT: current year of study at KBTU]]"
+        },
+        {
+          "term": "Бұрынғы мектеп",
+          "detail": "[[FACT: name of the previous high school, name only, no city and no teachers]]"
+        }
+      ]
+    },
+    "subjects": {
+      "title": "Пәндер — Kanat Bizhan",
+      "description": "Өтілген пәндер және әр курсте шын мәнінде не оқытылғаны туралы бір сөйлем. Бағалар жарияланбайды.",
+      "h1": "Пәндер",
+      "lead": "Бұл бетте өтілген пәндердің тізімі берілген, әрқайсысына курста шын мәнінде не оқытылғаны туралы бір сөйлем жазылған. Бағалар сайтта жарияланбайды.",
+      "listHeading": "Өтілген пәндер",
+      "items": [
+        {
+          "name": "[[FACT: name of a completed subject]]",
+          "text": "[[FACT: one sentence on what this subject really covered]]"
+        }
+      ]
+    },
+    "interests": {
+      "title": "Қызығушылықтар мен жетістіктер — Kanat Bizhan",
+      "description": "Kanat Bizhan-ның хоббилері, жетістіктері және оқудан тыс іс-шаралары.",
+      "h1": "Қызығушылықтар мен жетістіктер",
+      "lead": "Мұнда менің хоббилерім, жетістіктерім және оқудан тыс іс-шараларым берілген.",
+      "hobbiesHeading": "Хоббилер",
+      "hobbies": [
+        {
+          "name": "[[FACT: name of a hobby]]",
+          "text": "[[FACT: one sentence about this hobby]]"
+        }
+      ],
+      "achievementsHeading": "Жетістіктер",
+      "achievements": [
+        {
+          "name": "[[FACT: title of an achievement]]",
+          "year": "[[FACT: year of the achievement]]",
+          "text": "[[FACT: one sentence about the achievement]]"
+        }
+      ],
+      "activitiesHeading": "Оқудан тыс іс-шаралар",
+      "activities": [
+        {
+          "name": "[[FACT: name of an extracurricular activity]]",
+          "text": "[[FACT: one sentence about the activity]]"
+        }
+      ]
+    },
+    "projects": {
+      "title": "Жобалар — Kanat Bizhan",
+      "description": "Kanat Bizhan-ның жобалары және дағдыларын көрсететін мысалдар. Сілтеме тек жария жобаларда көрсетіледі.",
+      "h1": "Жобалар",
+      "lead": "Жобалар және менің не істей алатынымды көрсететін басқа мысалдар. Сілтеме тек жария жобаларда ғана көрсетіледі, қалғандарында тек сипаттама бар.",
+      "listHeading": "Жобалар мен дағдылар мысалдары",
+      "items": [
+        {
+          "name": "[[FACT: project name]]",
+          "text": "[[FACT: one sentence about the project]]",
+          "public": false
+        }
+      ]
+    },
+    "plans": {
+      "title": "Жоспарлар — Kanat Bizhan",
+      "description": "Kanat Bizhan-ның оқу және мансап жоспарлары.",
+      "h1": "Жоспарлар",
+      "lead": "Бұл бетте алдағы оқу және мансап жоспарларым жазылған.",
+      "note": "Жоспарлар өзгеруі мүмкін: мұнда қазіргі жағдай көрсетілген.",
+      "studyHeading": "Оқу жоспарлары",
+      "studyPlans": [
+        {
+          "name": "[[FACT: short title of a study plan]]",
+          "text": "[[FACT: one sentence describing this study plan]]"
+        }
+      ],
+      "careerHeading": "Мансап жоспарлары",
+      "careerPlans": [
+        {
+          "name": "[[FACT: short title of a career plan]]",
+          "text": "[[FACT: one sentence describing this career plan]]"
+        }
+      ]
+    },
+    "contact": {
+      "title": "Байланыс — Kanat Bizhan",
+      "description": "Kanat Bizhan-мен электрондық пошта арқылы қалай байланысуға болады және бұл сайтта нелер жарияланады.",
+      "h1": "Байланыс",
+      "lead": "Менімен байланысудың ең жақсы жолы — электрондық пошта. Телефон нөмірімді және үй мекенжайымды жарияламаймын."
+    }
+  },
+  "contact": {
+    "emailHeading": "Электрондық пошта",
+    "emailUser": "[[FACT: part of the contact e-mail address before the at sign]]",
+    "emailDomain": "[[FACT: domain of the contact e-mail address, after the at sign]]",
+    "noScriptNote": "JavaScript өшірулі: мекенжайды алу үшін «(at)» орнына пошта белгісін қойыңыз.",
+    "privacyHeading": "Құпиялылық",
+    "privacy": [
+      "Бұл сайт cookie-файлдарын орнатпайды, браузеріңізде ештеңе сақтамайды, аналитиканы қолданбайды және басқа сайттардан ештеңе жүктемейді.",
+      "Мұнда тек иесі өзі жариялауды шешкен мәліметтер ғана бар: телефон нөмірі, мекенжай, студенттік билет нөмірі, бағалар және құжаттар жарияланбайды.",
+      "Байланыс мекенжайына хат жазсаңыз, хат иесінде қалады және қажет болмай қалғанда жойылады."
+    ]
+  },
+  "notFound": {
+    "heading": "Бет табылмады",
+    "text": "Бұл мекенжай бойынша сайтта бет жоқ. Тілді таңдап, басты бетке өтіңіз.",
+    "homeLink": "Басты бетті қазақша ашу"
+  }
+}

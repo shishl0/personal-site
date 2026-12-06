@@ -1,0 +1,190 @@
+{
+  "meta": {
+    "lang": "ru",
+    "langName": "Русский",
+    "siteName": "Kanat Bizhan",
+    "siteTagline": "Личный сайт · KBTU, Алматы",
+    "aiNote": "Этот сайт создан с помощью ИИ-ассистента для программирования ([[FACT: name of the AI tool and model used]]). Что публиковать, решал владелец сайта; все факты о человеке сообщены самим владельцем."
+  },
+  "ui": {
+    "skipLink": "Перейти к содержимому",
+    "menu": "Меню",
+    "navLabel": "Основная навигация",
+    "langLabel": "Язык",
+    "pagerLabel": "Предыдущая и следующая страницы",
+    "previous": "Предыдущая страница",
+    "next": "Следующая страница",
+    "chooseLanguage": "Выберите язык",
+    "privacyLink": "Конфиденциальность",
+    "copyright": "© 2026 Kanat Bizhan",
+    "copyButton": "Скопировать адрес",
+    "copied": "Адрес скопирован.",
+    "copyFailed": "Не удалось скопировать адрес. Выделите текст и скопируйте его вручную."
+  },
+  "nav": {
+    "home": "Главная",
+    "education": "Образование",
+    "subjects": "Предметы",
+    "interests": "Интересы",
+    "projects": "Проекты",
+    "plans": "Планы",
+    "contact": "Контакты"
+  },
+  "pages": {
+    "home": {
+      "title": "Kanat Bizhan — личный сайт, KBTU",
+      "description": "Личный сайт Kanat Bizhan: учёба в KBTU (Алматы), предметы, интересы, проекты, планы и контакты.",
+      "h1": "Я Kanat Bizhan, учусь в KBTU",
+      "lead": "[[FACT: one-sentence introduction written by the owner]]",
+      "about": "Этот сайт — о моём образовании, предметах, интересах, проектах и планах. Он доступен на казахском, русском и английском языках.",
+      "routeHeading": "Мой путь",
+      "routeNote": "Один путь в четыре этапа: школа, KBTU, сейчас и дальше.",
+      "route": [
+        {
+          "label": "Школа",
+          "text": "[[FACT: one or two sentences about the previous high school, name only, no city and no teachers]]"
+        },
+        {
+          "label": "KBTU",
+          "text": "[[FACT: one or two sentences about the studies at KBTU: major and year]]"
+        },
+        {
+          "label": "Сейчас",
+          "text": "[[FACT: what the owner is doing now, one or two sentences]]"
+        },
+        {
+          "label": "Дальше",
+          "text": "[[FACT: the next planned step, one or two sentences]]"
+        }
+      ],
+      "startLinks": {
+        "education": "Прочитать об образовании",
+        "projects": "Посмотреть проекты"
+      }
+    },
+    "education": {
+      "title": "Образование — Kanat Bizhan",
+      "description": "Где учится Kanat Bizhan: KBTU в Алматы, специальность, курс и предыдущая школа.",
+      "h1": "Образование",
+      "lead": "Я учусь в Казахстанско-Британском техническом университете (KBTU) в Алматы. На этой странице указаны специальность, курс и предыдущая школа.",
+      "factsHeading": "Коротко",
+      "facts": [
+        {
+          "term": "Университет",
+          "detail": "Казахстанско-Британский технический университет (KBTU), Алматы"
+        },
+        {
+          "term": "Специальность",
+          "detail": "[[FACT: major (study programme) at KBTU]]"
+        },
+        {
+          "term": "Курс",
+          "detail": "[[FACT: current year of study at KBTU]]"
+        },
+        {
+          "term": "Предыдущая школа",
+          "detail": "[[FACT: name of the previous high school, name only, no city and no teachers]]"
+        }
+      ]
+    },
+    "subjects": {
+      "title": "Предметы — Kanat Bizhan",
+      "description": "Пройденные предметы и одно предложение о том, что в каждом курсе действительно изучалось. Оценки не публикуются.",
+      "h1": "Предметы",
+      "lead": "На этой странице перечислены пройденные предметы. К каждому дано одно предложение о том, что в курсе действительно изучалось. Оценки на сайте не публикуются.",
+      "listHeading": "Пройденные предметы",
+      "items": [
+        {
+          "name": "[[FACT: name of a completed subject]]",
+          "text": "[[FACT: one sentence on what this subject really covered]]"
+        }
+      ]
+    },
+    "interests": {
+      "title": "Интересы и достижения — Kanat Bizhan",
+      "description": "Увлечения, достижения и внеучебная деятельность Kanat Bizhan.",
+      "h1": "Интересы и достижения",
+      "lead": "Здесь собраны мои увлечения, достижения и занятия вне учёбы.",
+      "hobbiesHeading": "Увлечения",
+      "hobbies": [
+        {
+          "name": "[[FACT: name of a hobby]]",
+          "text": "[[FACT: one sentence about this hobby]]"
+        }
+      ],
+      "achievementsHeading": "Достижения",
+      "achievements": [
+        {
+          "name": "[[FACT: title of an achievement]]",
+          "year": "[[FACT: year of the achievement]]",
+          "text": "[[FACT: one sentence about the achievement]]"
+        }
+      ],
+      "activitiesHeading": "Внеучебная деятельность",
+      "activities": [
+        {
+          "name": "[[FACT: name of an extracurricular activity]]",
+          "text": "[[FACT: one sentence about the activity]]"
+        }
+      ]
+    },
+    "projects": {
+      "title": "Проекты — Kanat Bizhan",
+      "description": "Проекты Kanat Bizhan и другие подтверждения навыков. Ссылка есть только у открытых проектов.",
+      "h1": "Проекты",
+      "lead": "Проекты и другие примеры того, что я умею. Ссылка появляется только у открытых проектов, у остальных есть только описание.",
+      "listHeading": "Проекты и подтверждения навыков",
+      "items": [
+        {
+          "name": "[[FACT: project name]]",
+          "text": "[[FACT: one sentence about the project]]",
+          "public": false
+        }
+      ]
+    },
+    "plans": {
+      "title": "Планы — Kanat Bizhan",
+      "description": "Планы Kanat Bizhan на учёбу и профессиональное развитие.",
+      "h1": "Планы",
+      "lead": "На этой странице — мои планы на дальнейшую учёбу и профессиональный путь.",
+      "note": "Планы могут меняться: здесь описано, как всё выглядит сейчас.",
+      "studyHeading": "Планы на учёбу",
+      "studyPlans": [
+        {
+          "name": "[[FACT: short title of a study plan]]",
+          "text": "[[FACT: one sentence describing this study plan]]"
+        }
+      ],
+      "careerHeading": "Профессиональные планы",
+      "careerPlans": [
+        {
+          "name": "[[FACT: short title of a career plan]]",
+          "text": "[[FACT: one sentence describing this career plan]]"
+        }
+      ]
+    },
+    "contact": {
+      "title": "Контакты — Kanat Bizhan",
+      "description": "Как связаться с Kanat Bizhan по электронной почте и что публикуется на этом сайте.",
+      "h1": "Контакты",
+      "lead": "Лучший способ связаться со мной — электронная почта. Номер телефона и домашний адрес я не публикую."
+    }
+  },
+  "contact": {
+    "emailHeading": "Электронная почта",
+    "emailUser": "[[FACT: part of the contact e-mail address before the at sign]]",
+    "emailDomain": "[[FACT: domain of the contact e-mail address, after the at sign]]",
+    "noScriptNote": "JavaScript отключён: чтобы получить адрес, замените «(at)» на значок «собака».",
+    "privacyHeading": "Конфиденциальность",
+    "privacy": [
+      "Этот сайт не устанавливает cookie, ничего не сохраняет в вашем браузере, не использует аналитику и ничего не загружает с других сайтов.",
+      "Здесь опубликовано только то, что владелец сам решил опубликовать: нет номера телефона, адреса, номера студенческого билета, оценок и документов.",
+      "Если вы напишете на контактный адрес, письмо останется у владельца и будет удалено, когда станет не нужно."
+    ]
+  },
+  "notFound": {
+    "heading": "Страница не найдена",
+    "text": "По этому адресу на сайте нет страницы. Выберите язык и перейдите на главную страницу.",
+    "homeLink": "Открыть главную страницу на русском"
+  }
+}
