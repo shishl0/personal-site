@@ -19,71 +19,82 @@ def box(x, y, w, h, label="", fill="#eef2f3", dash=False, size=13, anchor="middl
     t = f'<text x="{tx}" y="{ty}" text-anchor="{anchor}" font-size="{size}" fill="#222">{label}</text>' if label else ''
     return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}" stroke="#555"{d}/>{t}'
 
-def lines(x, y, w, n, gap=14):
-    return ''.join(f'<line x1="{x}" y1="{y+i*gap}" x2="{x+w-(40 if i==n-1 else 0)}" y2="{y+i*gap}" stroke="#999" stroke-width="3"/>' for i in range(n))
+def lines(x, y, w, n, gap=14, col="#999"):
+    return ''.join(f'<line x1="{x}" y1="{y+i*gap}" x2="{x+w-(40 if i==n-1 else 0)}" y2="{y+i*gap}" stroke="{col}" stroke-width="3"/>' for i in range(n))
 
 def ridge(x, y, w, h):
     pts = [(0, .9), (.12, .7), (.22, .78), (.35, .45), (.47, .6), (.62, .2), (.75, .5), (.88, .35), (1, .55)]
     p = ' '.join(f'{x+px*w:.0f},{y+py*h:.0f}' for px, py in pts)
-    return f'<polyline points="{p}" fill="none" stroke="#1F5F7F" stroke-width="3"/>'
+    return f'<polyline points="{p}" fill="none" stroke="#E0A526" stroke-width="3"/>'
+
+# Design v1.1: a dark frame (side column / header, hero) around a light reading area. Wireframes only show the structure.
+NIGHT = "#0B2530"
+NAV = ["Home", "Education", "Subjects", "Interests", "Projects", "Plans", "Contact"]
+
+def dark_text(x, y, t, size=14, weight=400, fill="#F5F8F9"):
+    return f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" fill="{fill}">{t}</text>'
+
+def side_column(h, current=None, lang_y=700):
+    b = f'<rect x="0" y="0" width="250" height="{h}" fill="{NIGHT}"/>'
+    b += dark_text(30, 62, "Kanat Bizhan", 16, 700)
+    for i, n in enumerate(NAV):
+        y = 120 + i * 34
+        if n == current:
+            b += f'<rect x="30" y="{y-18}" width="4" height="26" fill="#E0A526"/>'
+        b += dark_text(46, y, n, 14, 700 if n == current else 400)
+    b += dark_text(46, lang_y, "қаз · рус · eng", 13)
+    b += dark_text(46, lang_y + 22, "(language selector, current marked)", 11, 400, "#A9C3CC")
+    return b
 
 # ---------- desktop home 1280 x 800 ----------
-b = ''
-b += box(30, 30, 200, 740, "", "#f6f9fa")
-b += '<text x="46" y="62" font-size="16" font-weight="700">Kanat Bizhan</text>'
-for i, n in enumerate(["Home", "Education", "Subjects", "Interests", "Projects", "Plans", "Contact"]):
-    b += f'<text x="46" y="{110+i*34}" font-size="14">{n}</text>'
-b += '<text x="46" y="700" font-size="13">қаз · рус · eng</text>'
-b += '<text x="46" y="722" font-size="11" fill="#555">(language selector, current marked)</text>'
-b += box(270, 40, 900, 60, "H1: introduction (one sentence)", "#fff", size=15)
-b += lines(270, 120, 620, 3)
-b += ridge(270, 190, 960, 150)
-for i, (px, py) in enumerate([(0.0, .9), (.35, .45), (.62, .2), (1, .55)]):
-    b += f'<circle cx="{270+px*960:.0f}" cy="{190+py*150:.0f}" r="7" fill="#E0A526" stroke="#333"/>'
-cols = ["School", "KBTU", "Now", "Next"]
-for i, c in enumerate(cols):
-    x = 270 + i * 235
-    b += box(x, 360 + (3 - i) * 0, 215, 110, f"{c}: label + 2 lines", "#fff", dash=True)
-b += box(270, 500, 900, 40, "Text list of the same four waypoints is the real content (SVG is decorative)", "#fff", dash=True, size=12)
-b += box(270, 560, 440, 80, "Link: Education", "#fff"); b += box(730, 560, 440, 80, "Link: Projects", "#fff")
-b += box(270, 720, 900, 40, "Footer: AI-use note · privacy link · © year", "#f6f9fa", size=12)
-open(OUT / "wireframe_desktop_home.svg", "w").write(svg(1280, 800, b, "Wireframe: desktop home"))
+b = side_column(800, "Home", 740)
+b += f'<rect x="250" y="0" width="1030" height="420" fill="{NIGHT}"/>'
+b += '<text x="300" y="80" font-size="22" font-weight="700" fill="#F5F8F9">H1: introduction (one sentence, large serif)</text>'
+b += lines(300, 110, 620, 3, col="#A9C3CC")
+b += '<polygon points="250,420 250,330 400,300 520,340 660,260 800,330 940,280 1100,340 1280,300 1280,420" fill="#1C5A70"/>'
+b += ridge(250, 280, 1030, 110)
+for px, py in [(.12, .7), (.35, .45), (.62, .2), (.88, .35)]:
+    b += f'<circle cx="{250+px*1030:.0f}" cy="{280+py*110:.0f}" r="7" fill="#E0A526" stroke="#F5F8F9" stroke-width="2"/>'
+b += box(300, 440, 600, 24, "H2 + one line: the four waypoints of the route", "#fff", size=12)
+for i, c in enumerate(["2024", "2024–2026", "Now", "Next"]):
+    b += box(300 + i * 235, 480, 215, 110, f"{c}: label + 2–4 lines", "#fff", dash=True)
+b += box(300, 620, 440, 50, "Link: Education", "#fff"); b += box(760, 620, 440, 50, "Link: Projects", "#fff")
+b += box(250, 720, 1030, 70, "Footer: AI-use note · privacy link · © year", "#f6f9fa", size=12)
+open(OUT / "wireframe_desktop_home.svg", "w").write(svg(1280, 800, b, "Wireframe: desktop home (dark side column and hero, light reading area)"))
 
 # ---------- desktop content page 1280 x 700 ----------
-b = box(30, 30, 200, 640, "", "#f6f9fa")
-b += '<text x="46" y="62" font-size="16" font-weight="700">Kanat Bizhan</text>'
-for i, n in enumerate(["Home", "Education", "Subjects", "Interests", "Projects", "Plans", "Contact"]):
-    b += f'<text x="46" y="{110+i*34}" font-size="14" font-weight="{700 if n=="Education" else 400}">{n}</text>'
-b += '<text x="46" y="610" font-size="13">қаз · рус · eng</text>'
-b += box(270, 40, 700, 56, "H1: page title", "#fff", size=15)
-b += lines(270, 120, 620, 4)
-b += ridge(270, 200, 700, 30)
-b += box(270, 250, 700, 70, "H2 + definition list (KBTU / major / year / school)", "#fff", dash=True, size=12)
-b += box(270, 340, 700, 120, "H2 + list of items (e.g. subjects, each with one sentence)", "#fff", dash=True, size=12)
-b += box(270, 480, 330, 50, "← previous page", "#fff"); b += box(640, 480, 330, 50, "next page →", "#fff")
-b += box(270, 620, 900, 40, "Footer", "#f6f9fa", size=12)
+b = side_column(700, "Education", 640)
+b += '<polygon points="300,60 318,40 330,52 346,30 362,60" fill="#E0A526"/>'
+b += box(300, 72, 700, 56, "H1: page title (small gold ridge above it)", "#fff", size=15)
+b += lines(300, 150, 620, 4)
+b += box(300, 230, 700, 70, "H2 + definition list (KBTU / major / year / school)", "#fff", dash=True, size=12)
+b += box(300, 320, 700, 120, "H2 + list of items (e.g. subjects, each with one sentence)", "#fff", dash=True, size=12)
+b += box(300, 480, 330, 50, "← previous page", "#fff"); b += box(670, 480, 330, 50, "next page →", "#fff")
+b += box(250, 620, 1030, 70, "Footer", "#f6f9fa", size=12)
 open(OUT / "wireframe_desktop_content.svg", "w").write(svg(1280, 700, b, "Wireframe: desktop content page"))
 
 # ---------- mobile home 390 x 800 and menu open ----------
 def mobile(menu_open):
-    b = box(0, 0, 390, 56, "", "#f6f9fa")
-    b += '<text x="16" y="34" font-size="15" font-weight="700">Kanat Bizhan</text>'
-    b += box(280, 10, 96, 36, "Menu", "#fff")
-    b += box(0, 56, 390, 40, "қаз · рус · eng (always visible)", "#fff", size=12)
-    y = 100
+    b = f'<rect x="0" y="0" width="390" height="{148 if not menu_open else 150}" fill="{NIGHT}"/>'
+    b += dark_text(16, 34, "Kanat Bizhan", 15, 700)
+    b += f'<rect x="270" y="52" width="106" height="40" fill="none" stroke="#A9C3CC" stroke-width="2"/>' + dark_text(298, 77, "Menu", 13, 700)
+    b += f'<line x1="0" y1="104" x2="390" y2="104" stroke="#27535F"/>' + dark_text(60, 132, "қаз · рус · eng (always visible)", 12)
+    y = 150
     if menu_open:
-        for i, n in enumerate(["Home", "Education", "Subjects", "Interests", "Projects", "Plans", "Contact"]):
-            b += box(0, y + i * 46, 390, 46, n, "#eef2f3")
+        for i, n in enumerate(NAV):
+            b += f'<rect x="0" y="{y + i * 46}" width="390" height="46" fill="{NIGHT}" stroke="#27535F"/>' + dark_text(16, y + 29 + i * 46, n)
         b += box(0, y + 7 * 46 + 10, 390, 60, "(content is pushed down, not covered)", "#fff", dash=True, size=11)
-        return svg(390, 640, b, "Wireframe: mobile menu open")
-    b += box(16, y + 4, 358, 54, "H1 introduction", "#fff", size=14)
-    b += lines(16, y + 84, 340, 3)
-    b += ridge(0, y + 130, 390, 70)
-    for i, c in enumerate(["School", "KBTU", "Now", "Next"]):
-        b += box(16, y + 220 + i * 70, 358, 58, f"{c}: label + 1–2 lines", "#fff", dash=True, size=12)
-    b += box(16, y + 510, 358, 48, "Link: Education", "#fff"); b += box(16, y + 566, 358, 48, "Link: Projects", "#fff")
-    b += box(0, y + 640, 390, 50, "Footer", "#f6f9fa", size=12)
-    return svg(390, 800, b, "Wireframe: mobile home")
+        return svg(390, 640 + 50, b, "Wireframe: mobile menu open")
+    b += f'<rect x="0" y="{y}" width="390" height="250" fill="{NIGHT}"/>'
+    b += '<text x="16" y="190" font-size="15" font-weight="700" fill="#F5F8F9">H1 introduction (large serif)</text>'
+    b += lines(16, 220, 340, 3, col="#A9C3CC")
+    b += '<polygon points="0,400 0,370 90,350 180,375 260,340 390,365 390,400" fill="#1C5A70"/>'
+    b += ridge(0, 345, 390, 55)
+    b += box(16, y + 270, 358, 30, "H2: the route", "#fff", size=12)
+    for i, c in enumerate(["2024", "2024–2026", "Now", "Next"]):
+        b += box(16, y + 315 + i * 70, 358, 58, f"{c}: label + 1–3 lines", "#fff", dash=True, size=12)
+    b += box(16, y + 610, 358, 48, "Link: Education", "#fff")
+    return svg(390, 900, b, "Wireframe: mobile home")
 open(OUT / "wireframe_mobile_home.svg", "w").write(mobile(False))
 open(OUT / "wireframe_mobile_menu.svg", "w").write(mobile(True))
 print("ok")

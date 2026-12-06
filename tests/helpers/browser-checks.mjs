@@ -330,7 +330,7 @@ export async function notFoundProblems(browser, base, missing) {
       links: [...document.querySelectorAll('main a')].map((a) => a.getAttribute('href')),
       rules: [...document.styleSheets].reduce((n, s) => n + s.cssRules.length, 0),
     }));
-    if (m.bg !== 'rgb(245, 248, 249)') problems.push(`${missing}: the page is not styled (body background ${m.bg})`);
+    if (m.bg !== 'rgb(11, 37, 48)') problems.push(`${missing}: the page is not styled (body background ${m.bg}, expected the night colour #0B2530 of the 404 page)`);   // design v1.1: the 404 page is dark; an unstyled page would be transparent/white
     if (!/Source Serif 4/.test(m.font)) problems.push(`${missing}: h1 font-family is ${m.font}`);
     if (m.rules < 10) problems.push(`${missing}: stylesheet not loaded (${m.rules} rules)`);
     if (JSON.stringify(m.h1) !== JSON.stringify(LANGS)) problems.push(`${missing}: h1 languages ${JSON.stringify(m.h1)}`);

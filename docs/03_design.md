@@ -54,7 +54,7 @@ The four boxes ContentStore, Validator, Renderer and SiteWriter were first drawn
 
 ## 7. Low-fidelity wireframes
 
-Desktop uses a **left margin column** for name, navigation and language; the content column is about 68 characters wide. The home page's one memorable element is the **route**: a ridge line (inspired by the Alatau ridge above Almaty) that is drawn once when the page loads and passes four waypoints — 2024 (entering KBTU), 2024–2026 (four semesters), now and next. The previous school is not a waypoint because the owner does not publish it (change C-02). The same four waypoints are a real text list, so nothing depends on the drawing.
+Desktop uses a **dark left column** (night blue, fixed to the window) for name, navigation and language; the reading area is light and its text column is about 68 characters wide. The home page's one memorable element is the **route** in a **dark hero**: layered ridges (inspired by the Alatau ridge above Almaty) under a low sun, and a gold route line that is drawn once when the page loads and passes four waypoints — 2024 (entering KBTU), 2024–2026 (four semesters), now and next. The front ridge is the colour of the reading area, so the hero melts into the page. The previous school is not a waypoint because the owner does not publish it (change C-02). The same four waypoints are a real text list below the hero, so nothing depends on the drawing. On a phone the column becomes a dark header with a "Menu" disclosure. Design v1.1 (change C-13) replaced the all-light layout of v1.0; the wireframes show the v1.1 structure.
 
 | Desktop home | Desktop content page |
 |---|---|
@@ -70,12 +70,15 @@ Chosen for this subject (Almaty, KBTU, mountains), not copied from the reference
 
 | Token | Value | Use |
 |---|---|---|
-| snow | `#F5F8F9` | page background |
-| spruce | `#10303A` | text and headings (contrast on snow ≈ 13:1) |
-| alatau | `#1F5F7F` | links, ridge line (contrast on snow ≈ 6.5:1) |
-| steppe | `#E0A526` | fill of waypoint markers only, never text. It has only 2.05:1 against snow, so every marker also has a 2 px spruce outline (13:1) and the meaning is carried by the text list, not by the colour (WCAG 1.4.11) |
-| scree | `#4F6168` | secondary text (contrast on snow ≥ 5.5:1) |
-| tint | `#D6E4E8` | dividers, subtle surfaces |
+| snow | `#F5F8F9` | background of the reading area; text on the dark frame (contrast on night ≈ 14.9:1) |
+| night | `#0B2530` | the dark frame: side column, header, home hero, language and 404 pages |
+| night-2 | `#123846` | the front ridges drawn behind the footer of the language and 404 pages (snow on it ≈ 11.7:1) |
+| spruce | `#10303A` | text and headings on light (contrast on snow ≈ 13.1:1) |
+| alatau | `#1F5F7F` | links and focus ring on light (contrast on snow ≈ 6.6:1) |
+| steppe | `#E0A526` | the route, the current-page marker and the focus ring **on the dark frame** (7.25:1 on night); on light only as a fill of waypoint markers, never as text: it has only 2.05:1 against snow, so every marker there also has a 3 px night outline (14.9:1) and the meaning is carried by the text list, not by the colour (WCAG 1.4.11) |
+| mist | `#A9C3CC` | secondary text on the dark frame (8.6:1 on night, 6.8:1 on night-2) |
+| scree | `#4F6168` | secondary text on light (contrast on snow ≈ 6.1:1) |
+| tint | `#D6E4E8` | dividers on light, subtle surfaces |
 | Headings | **Source Serif 4** SemiBold, self-hosted | Latin + Cyrillic + Kazakh letters verified with fontTools |
 | Text and UI | **Onest** Regular/SemiBold, self-hosted | Latin + Cyrillic + Kazakh letters verified with fontTools |
 | Type scale | 1.250 (major third), base 1.0625 rem, body line-height 1.6 | |
@@ -92,6 +95,7 @@ A font that lacks Kazakh letters was rejected: Unbounded was tested and has none
 | **D-4** | **Mobile menu as `<details>`/`<summary>`** | JavaScript hamburger with `aria-expanded` | works without JavaScript, keyboard operable and announced by screen readers by default; no script to fail | the open/close animation is limited; styling `summary` needs care on Safari |
 | **D-5** | **No contact form and no e-mail address: GitHub profile and the issue tracker of the site's repository as the only contact** (changed from "e-mail assembled by script" after the owner's answer) | form with a server script or a form service; e-mail address assembled by script (the first generated version) | a form needs server code, spam protection, validation and storage of other people's data; an e-mail address attracts scrapers and the owner did not want to publish one; GitHub needs no code on the site | a visitor needs a GitHub account to write; messages in issues are public |
 | **D-6** | **Self-hosted fonts with unicode-range subsets** | Google Fonts CDN; system fonts only | no third-party request (privacy), reliable Kazakh glyphs on every device, small download (only the needed subset loads) | about 60–100 KB of font data per language; one more licence to ship |
+| **D-7** | **A dark frame around a light reading area, and a layered-ridge hero with the gold route** (design v1.1, change C-13; v1.0 was all light with a thin line) | keep the all-light v1.0; a dark colour scheme for the whole site; a photo of the owner (not published: owner decision) | the first look needs one memorable thing and a clear hierarchy; the dark frame gives the Almaty ridge a place to be drawn and keeps long text on a light background where it is easiest to read; steppe gold has high contrast on the dark frame (7.25:1) where it could not be used on light | two focus-ring colours instead of one; the owner asked for a better design and left the details to the assistant; the manual test M-01 was done on v1.0 only, so v1.1 has the automated checks but no human test |
 
 ## 10. Reused components and licences
 

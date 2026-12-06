@@ -124,12 +124,16 @@ function routeSvg() {
 const BODIES = {
   home(c) {
     const stops = c.each('pages.home.route').map((s) => `        <li><span class="route-label">${E(s.text('label'))}</span> <span class="route-text">${H(s.text('text'))}</span></li>`);
-    return `${intro(c, 'home')}
-    <p>${E(c.text('pages.home.about'))}</p>
+    return `    <div class="hero">
+      <div class="hero-text">
+${intro(c, 'home').replace(/^ {4}/gm, '        ')}
+        <p class="about">${E(c.text('pages.home.about'))}</p>
+      </div>
+${routeSvg().replace(/^ {6}/gm, '        ')}
+    </div>
     <section class="wide" aria-labelledby="route-heading">
       <h2 id="route-heading">${E(c.text('pages.home.routeHeading'))}</h2>
       <p class="route-note">${E(c.text('pages.home.routeNote'))}</p>
-${routeSvg()}
       <ol class="route">
 ${stops.join('\n')}
       </ol>

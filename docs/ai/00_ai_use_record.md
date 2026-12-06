@@ -9,7 +9,7 @@ This is the record the assignment asks for: tool and date, prompt summary, outpu
 | Platform | **Claude Code** (Anthropic), used in the Claude desktop app, on the owner's own computer. Version numbers below are taken from the `version` field of each agent's own log file. No other vibe-coding platform and no paid subscription was used for this work. |
 | Model | **Claude Sonnet 5.5** (`claude-sonnet-5-5`) in the main working session and in every sub-agent; the model name is taken from the log files, not from memory. |
 | Main working session | One long Claude Code session (6 Dec 2026). The owner gave the task, answered 15 questions about facts and decisions (what may be published, the major, the year, contacts, languages, whether a project may be shown), and said to go on. The assistant in this session wrote the documents, the content files, the first prompt, the repository scripts and the evaluations. **The owner did not type the prompts of the exchanges below; the assistant wrote them and started them.** The owner's own contribution is the facts, the privacy decisions, the reading and confirmation of the three texts, the hosting account, the FTP password, and the manual test with another person (see `docs/09_manual_test_protocol.md`). |
-| The numbered exchanges | Each one was run as a **fresh Claude Code sub-agent** that has no memory of the main session and sees only the prompt and a scratch copy of the files. This is on purpose: a reviewer who shares the author's memory cannot be independent. The prompt was saved before the answer was read; the answer was saved byte for byte from the agent's own log (see "How the answers were saved"). |
+| The numbered exchanges | Exchanges 01–07 were each run as a **fresh Claude Code sub-agent** that has no memory of the main session and sees only the prompt and a scratch copy of the files. Exchange 08 (the visual redesign of release v1.1) was **not** run that way: it was done in the main session and is marked as such. This is on purpose: a reviewer who shares the author's memory cannot be independent. The prompt was saved before the answer was read; the answer was saved byte for byte from the agent's own log (see "How the answers were saved"). |
 | What the assistant does not do | It never sent an e-mail, never entered a password, never bought anything, never published without the owner's permission, and never created the owner's confirmation file. |
 
 ## How the answers were saved
@@ -94,6 +94,17 @@ The final message of each sub-agent (its "hand-back") was extracted from the age
 | Problems found in the output | None in the code. One difference in the agent's own comparison (a Node stack trace shows new file names, unavoidable). The agent also found a small existing defect (a missing `src/route.svg.html` gives a raw error instead of `BUILD FAILED`) and correctly left it alone. |
 | Changes made | The agent's files copied into the repository; class and architecture diagrams redrawn from the real code (the diagram, not the code, was changed to match); `AGENTS.md`, `README.md`, `docs/03_design.md` updated by me. |
 | Verification sources | Hashes of `dist/` (with and without `SITE_URL`) recorded by me before the agent started and again after applying its files: equal; the agent's 56-scenario comparison script, rerun by me against the old and the new `scripts/`: 55 equal, one differs only in a stack trace; `tests/content.test.mjs` (38 passed, 1 failed = T-23 as before). |
+
+### Exchange 08 — visual redesign (release v1.1), done in the main session
+
+| | |
+|---|---|
+| Tool, date | Claude Code, Claude Sonnet 5.5, **main working session** (not a sub-agent); 6 Dec 2026, evening (+05) |
+| Prompt summary | The owner asked (in Russian, in chat) whether the design had been checked, and then: "make the design great and upload it". I replied that I would change only styling and markup, add no text and no file, and keep the released v1.0 if the tests were not green in time. |
+| Output used | New `src/site.css` (the font block unchanged), new `src/route.svg.html`, the home page markup in `scripts/build/renderer.mjs` (a `hero` wrapper), regenerated wireframes; one test expectation updated (the 404 page background is now the night colour). |
+| Problems found in the output | The first screenshots showed the sun cut off on a 1920 px screen and the outer waypoints cut off on a phone; fixed by changing the height of the drawing. One test failed (the 404 page was expected to be light); the test, not the page, was updated because the dark 404 page is the new design. |
+| Changes made | See change C-13 in `docs/01_requirements.md`; design tokens and decision D-7 in `docs/03_design.md`; the design line in `AGENTS.md`. |
+| Verification sources | Screenshots of 10 views (desktop 1280 and 1920, phone 390, menu open, keyboard focus), viewed by the assistant; the full local suite (axe-core, contrast, focus, tap targets, no sideways scrolling at five widths, 200 % text, request and size limits): 77 tests, 64 passed, 0 failed, 13 skipped; the deployed suite after the upload. No human tested v1.1, and no designer reviewed it. No exact prompt or answer was saved for this exchange (it happened inside the main session). |
 
 ## What the AI did not decide
 
