@@ -67,6 +67,10 @@ The thirteen deployed checks (T-22 five, T-04, T-09, T-10, T-12, T-15 two, T-17,
 
 Other checks run on the public site (tools in `tools/`, outputs in `evidence/live/` and `evidence/screenshots/`): the response headers and cookies (`live_headers.mjs`), the requests of a first visit (`live_requests.mjs`), a byte-for-byte comparison of every uploaded file with the tagged build (`verify_live.mjs`), 20 screenshots at desktop and phone width (`screenshots.mjs`), and the rebuild of the site from a fresh clone of tag `v1.0` (`evidence/live/recovery.txt`).
 
+## Release v1.1 (visual redesign, same evening)
+
+The full local suite was run again on the redesigned build: **77 tests, 64 passed, 0 failed, 13 skipped**. The first run of it had one failure: T-17 (local) still expected the light page background of v1.0 on the 404 page, which is dark in v1.1. The expectation in `tests/helpers/browser-checks.mjs` was changed to the new night colour `rgb(11, 37, 48)`; the checks that the stylesheet is loaded (at least 10 rules) and that the heading font is Source Serif 4 were not touched, so the test still tells a styled page from an unstyled one. No other assertion was changed. After the upload the 13 deployed checks passed on the first run (13 of 13, `evidence/results/deployed-vitest.json`), and the live checks of `docs/08_deployment.md` §3 were repeated.
+
 ## Entry and exit criteria
 
 - Entry: `npm run build` succeeds; all fact placeholders replaced (for the release run).

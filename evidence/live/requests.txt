@@ -5,28 +5,28 @@ first visit (fresh browser profile, empty cache, no cookie) to https://bizhans.i
   200 script     /aes.js   <- host browser check
   200 document   /?i=1
   200 stylesheet /assets/site.css
-  200 font       /assets/fonts/source-serif-4-latin-600-normal.woff2
-  200 font       /assets/fonts/onest-latin-400-normal.woff2
   200 font       /assets/fonts/source-serif-4-cyrillic-ext-600-normal.woff2
-  200 font       /assets/fonts/onest-cyrillic-ext-400-normal.woff2
   200 font       /assets/fonts/onest-cyrillic-400-normal.woff2
-  200 other      /assets/favicon.svg
   200 font       /assets/fonts/onest-latin-600-normal.woff2
   200 font       /assets/fonts/source-serif-4-cyrillic-600-normal.woff2
+  200 font       /assets/fonts/source-serif-4-latin-600-normal.woff2
+  200 other      /assets/favicon.svg
+  200 font       /assets/fonts/onest-cyrillic-ext-400-normal.woff2
+  200 font       /assets/fonts/onest-latin-400-normal.woff2
 
 ## /kk/   14 responses = 12 of the site + 2 of the host's browser check   (cookies set: __test)
   200 document   /kk/   <- host browser check
   200 script     /aes.js   <- host browser check
   200 document   /kk/?i=1
   200 stylesheet /assets/site.css
-  200 font       /assets/fonts/source-serif-4-latin-600-normal.woff2
   200 font       /assets/fonts/onest-latin-400-normal.woff2
   200 font       /assets/fonts/onest-cyrillic-600-normal.woff2
-  200 font       /assets/fonts/onest-cyrillic-400-normal.woff2
   200 font       /assets/fonts/onest-cyrillic-ext-400-normal.woff2
+  200 font       /assets/fonts/onest-cyrillic-400-normal.woff2
   200 font       /assets/fonts/onest-cyrillic-ext-600-normal.woff2
   200 font       /assets/fonts/source-serif-4-cyrillic-ext-600-normal.woff2
   200 other      /assets/favicon.svg
+  200 font       /assets/fonts/source-serif-4-latin-600-normal.woff2
   200 font       /assets/fonts/source-serif-4-cyrillic-600-normal.woff2
   200 font       /assets/fonts/onest-latin-600-normal.woff2
 
@@ -35,12 +35,12 @@ first visit (fresh browser profile, empty cache, no cookie) to https://bizhans.i
   200 script     /aes.js   <- host browser check
   200 document   /ru/?i=1
   200 stylesheet /assets/site.css
-  200 font       /assets/fonts/source-serif-4-latin-600-normal.woff2
   200 font       /assets/fonts/onest-latin-400-normal.woff2
   200 font       /assets/fonts/onest-cyrillic-600-normal.woff2
   200 font       /assets/fonts/onest-cyrillic-ext-400-normal.woff2
   200 font       /assets/fonts/onest-cyrillic-400-normal.woff2
   200 other      /assets/favicon.svg
+  200 font       /assets/fonts/source-serif-4-latin-600-normal.woff2
   200 font       /assets/fonts/source-serif-4-cyrillic-600-normal.woff2
   200 font       /assets/fonts/onest-latin-600-normal.woff2
 
@@ -49,12 +49,12 @@ first visit (fresh browser profile, empty cache, no cookie) to https://bizhans.i
   200 script     /aes.js   <- host browser check
   200 document   /en/?i=1
   200 stylesheet /assets/site.css
-  200 font       /assets/fonts/source-serif-4-latin-600-normal.woff2
   200 font       /assets/fonts/onest-latin-400-normal.woff2
-  200 font       /assets/fonts/onest-cyrillic-ext-400-normal.woff2
-  200 font       /assets/fonts/onest-cyrillic-400-normal.woff2
-  200 other      /assets/favicon.svg
   200 font       /assets/fonts/onest-latin-600-normal.woff2
+  200 font       /assets/fonts/onest-cyrillic-ext-400-normal.woff2
+  200 other      /assets/favicon.svg
+  200 font       /assets/fonts/onest-cyrillic-400-normal.woff2
+  200 font       /assets/fonts/source-serif-4-latin-600-normal.woff2
 
 ## /kk/education/   14 responses = 12 of the site + 2 of the host's browser check   (cookies set: __test)
   200 document   /kk/education/   <- host browser check
@@ -62,14 +62,14 @@ first visit (fresh browser profile, empty cache, no cookie) to https://bizhans.i
   200 document   /kk/education/?i=1
   200 stylesheet /assets/site.css
   200 font       /assets/fonts/source-serif-4-latin-600-normal.woff2
-  200 font       /assets/fonts/onest-latin-400-normal.woff2
   200 font       /assets/fonts/onest-cyrillic-600-normal.woff2
-  200 font       /assets/fonts/onest-cyrillic-ext-400-normal.woff2
+  200 font       /assets/fonts/onest-latin-400-normal.woff2
   200 font       /assets/fonts/onest-cyrillic-400-normal.woff2
+  200 font       /assets/fonts/onest-cyrillic-ext-400-normal.woff2
   200 font       /assets/fonts/onest-cyrillic-ext-600-normal.woff2
-  200 other      /assets/favicon.svg
   200 font       /assets/fonts/source-serif-4-cyrillic-ext-600-normal.woff2
   200 font       /assets/fonts/onest-latin-600-normal.woff2
+  200 other      /assets/favicon.svg
   200 font       /assets/fonts/source-serif-4-cyrillic-600-normal.woff2
 
 ## /ru/subjects/   12 responses = 10 of the site + 2 of the host's browser check   (cookies set: __test)
@@ -78,13 +78,13 @@ first visit (fresh browser profile, empty cache, no cookie) to https://bizhans.i
   200 document   /ru/subjects/?i=1
   200 stylesheet /assets/site.css
   200 font       /assets/fonts/source-serif-4-latin-600-normal.woff2
-  200 font       /assets/fonts/onest-cyrillic-600-normal.woff2
   200 font       /assets/fonts/onest-latin-400-normal.woff2
   200 font       /assets/fonts/onest-cyrillic-400-normal.woff2
+  200 font       /assets/fonts/onest-cyrillic-600-normal.woff2
   200 font       /assets/fonts/onest-cyrillic-ext-400-normal.woff2
   200 font       /assets/fonts/source-serif-4-cyrillic-600-normal.woff2
-  200 other      /assets/favicon.svg
   200 font       /assets/fonts/onest-latin-600-normal.woff2
+  200 other      /assets/favicon.svg
 
 ## /en/projects/   10 responses = 8 of the site + 2 of the host's browser check   (cookies set: __test)
   200 document   /en/projects/   <- host browser check
@@ -92,11 +92,11 @@ first visit (fresh browser profile, empty cache, no cookie) to https://bizhans.i
   200 document   /en/projects/?i=1
   200 stylesheet /assets/site.css
   200 font       /assets/fonts/source-serif-4-latin-600-normal.woff2
-  200 font       /assets/fonts/onest-latin-400-normal.woff2
+  200 font       /assets/fonts/onest-latin-600-normal.woff2
   200 font       /assets/fonts/onest-cyrillic-ext-400-normal.woff2
+  200 font       /assets/fonts/onest-latin-400-normal.woff2
   200 other      /assets/favicon.svg
   200 font       /assets/fonts/onest-cyrillic-400-normal.woff2
-  200 font       /assets/fonts/onest-latin-600-normal.woff2
 
 ## /kk/contact/   14 responses = 12 of the site + 2 of the host's browser check   (cookies set: __test)
   200 document   /kk/contact/   <- host browser check

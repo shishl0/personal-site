@@ -2,6 +2,8 @@
 
 The assignment asks for manual testing with **at least one person other than the owner**. An AI cannot be that person. This file is the protocol and the record. The record is filled only with what a real person did and said — nothing is filled in on anyone's behalf.
 
+**Which version was tested: M-01 was done on release v1.0 (the first design). The redesign of release v1.1 (change C-13) came afterwards; no person has tested v1.1. The tasks and the menu did not change in v1.1, but that is the assistant's statement, not a test result.**
+
 **Status at submission (6 Dec 2026): M-01 PERFORMED with one person other than the owner ("Tester 1", a friend, on a laptop); M-02, M-03 and M-04 NOT TESTED.** The record below was filled **by the owner from what the tester did and said and was handed to the assistant as text**; the assistant did not watch the test and did not measure the times, so they are the owner's report, not independent measurements. The tester used a laptop, so the phone menu (task 6 as written, AC-10) and a real phone (M-02) were **not** tested by a person; the phone menu was only walked through by the assistant (last section, not a user test). The automated checks that cover the same tasks are in `docs/06_traceability.md` and on the public site (deployed T-12, T-15); they are not a user test.
 
 ## Rules for the tester (read aloud, 30 seconds)

@@ -1,6 +1,6 @@
 {
   "base": "https://bizhans.infinityfreeapp.com",
-  "taken": "2026-12-06T15:32:39.697Z",
+  "taken": "2026-12-06T17:31:52.694Z",
   "chrome": "real Chrome via puppeteer-core",
   "files": [
     {
@@ -10,7 +10,7 @@
       "status": 200,
       "title": "Kanat Bizhan — Қазақша · Русский · English",
       "lang": "en",
-      "sha256": "8eae874e1058ae0646fcf2ebcf5f6279ee45f8d92ee405f614516ef9923d56c4"
+      "sha256": "efbcae4b17069fa28d1e7c089e9e655151b409bf3de449b19f02a047de4a140d"
     },
     {
       "file": "desktop-kk-home.png",
@@ -19,7 +19,7 @@
       "status": 200,
       "title": "Kanat Bizhan — жеке сайт, KBTU",
       "lang": "kk",
-      "sha256": "cd4ea1b72da66321f21adfb88e55ad3c16e9358218e84301776b09fbd46f6b12"
+      "sha256": "d21387c0d230020c7cf3901e198a48a97c719263f02670ba301664b3cffe3d1e"
     },
     {
       "file": "desktop-ru-home.png",
@@ -28,7 +28,7 @@
       "status": 200,
       "title": "Kanat Bizhan — личный сайт, KBTU",
       "lang": "ru",
-      "sha256": "2e541309f06ceb8bbd9a16fb89bedb71ac938e0491480358ee6f061b4630e8b5"
+      "sha256": "bf25f7184d82f261bd7968e50850f4a059c01abd8c0b3b54ad6786ee9f98763c"
     },
     {
       "file": "desktop-en-home.png",
@@ -37,7 +37,7 @@
       "status": 200,
       "title": "Kanat Bizhan — personal website, KBTU",
       "lang": "en",
-      "sha256": "19f7f62aa99787de9c00a1d5b43015c494d0c8e18fe4c07c16ef5c9a81fe61e0"
+      "sha256": "fb896423600fafc160f16c5e798b2e83d9fd264cc1bd3e80ba2c69cbf8c6a696"
     },
     {
       "file": "desktop-kk-education.png",
@@ -46,7 +46,7 @@
       "status": 200,
       "title": "Білім — Kanat Bizhan",
       "lang": "kk",
-      "sha256": "10d0fdf801b38acb6010ad9186518678708cd86dd1d0cea1672350540ffa6c91"
+      "sha256": "9625d0df58f1cbc05faf6e125e0145b7643b6687ad40c68afffda89ce3a0c62c"
     },
     {
       "file": "desktop-ru-subjects.png",
@@ -55,7 +55,7 @@
       "status": 200,
       "title": "Предметы — Kanat Bizhan",
       "lang": "ru",
-      "sha256": "1636147c439f5567efed4b1ad20541eb56b8cab5f917ceea143d25268a722280"
+      "sha256": "9a5d41fc4abf48cff659f0913a79a916c33b27247b70c80a7e4ac49e7f09563f"
     },
     {
       "file": "desktop-en-projects.png",
@@ -64,7 +64,7 @@
       "status": 200,
       "title": "Projects — Kanat Bizhan",
       "lang": "en",
-      "sha256": "2766b7bb1d8acf161c8aeacd7c61aab03535e081ab968ed8310327bbf48262ba"
+      "sha256": "12df2ba0212c26c90c7e741b7c6caa9f803c3728e8b9a8a9af5289cc620a58a3"
     },
     {
       "file": "desktop-kk-contact.png",
@@ -73,7 +73,7 @@
       "status": 200,
       "title": "Байланыс — Kanat Bizhan",
       "lang": "kk",
-      "sha256": "c1e0bb4caae9bb4eb974ff1609f8f51d06b2b4cefb8135fbe21fcfe86f54267d"
+      "sha256": "9e2eed122d3c6c662fe1807c58dfcbd91c96c7197945f147a2c7d9b4a15e0bdd"
     },
     {
       "file": "desktop-not-found.png",
@@ -82,7 +82,7 @@
       "status": 404,
       "title": "Бет табылмады / Страница не найдена / Page not found — Kanat Bizhan",
       "lang": "en",
-      "sha256": "bafe4a71473c84ec679d5739bcaa327483577b33c56c33e592578bd2c2c49aea"
+      "sha256": "a1951a924aaaa0c447bdc715b890e527c2fabc396767580056d4f913a8efcca3"
     },
     {
       "file": "phone-language-choice.png",
@@ -91,7 +91,7 @@
       "status": 200,
       "title": "Kanat Bizhan — Қазақша · Русский · English",
       "lang": "en",
-      "sha256": "afc5675457c68825d5374e1697cb1cc4fb98fe6e620945632c329082c30de960"
+      "sha256": "ab9ddcda1c09f27268c76f6056e4b4bdc94d273bdc6d01f27c69da2f38ee382b"
     },
     {
       "file": "phone-kk-home.png",
@@ -100,7 +100,7 @@
       "status": 200,
       "title": "Kanat Bizhan — жеке сайт, KBTU",
       "lang": "kk",
-      "sha256": "1dd02e96b08458be4e0099c4e9f3b6163b7193b3d9200e0dcbaac0287f417ba5"
+      "sha256": "4df0b3e65c2fbba7e16339d4677eb10a3db64e46553cf66cc8b3c7a4ad6ab63c"
     },
     {
       "file": "phone-ru-home.png",
@@ -109,7 +109,7 @@
       "status": 200,
       "title": "Kanat Bizhan — личный сайт, KBTU",
       "lang": "ru",
-      "sha256": "ebd35bce773736f893ee962cf402a479fc6f246d63ff8afd5ab8ee0c2de59935"
+      "sha256": "d23bfe6e43be6d8b0288a003308b6acc89902db761ae5191315cc8f4becc8a02"
     },
     {
       "file": "phone-en-home.png",
@@ -118,7 +118,7 @@
       "status": 200,
       "title": "Kanat Bizhan — personal website, KBTU",
       "lang": "en",
-      "sha256": "b6feee128b624e34049715522fd7bfb2851635e22f6fa386267367a16155b3cc"
+      "sha256": "a027fcd6dd548c47d56d755efa5e1c196df747b236a56f8e76c99591bc3bc629"
     },
     {
       "file": "phone-kk-education.png",
@@ -127,7 +127,7 @@
       "status": 200,
       "title": "Білім — Kanat Bizhan",
       "lang": "kk",
-      "sha256": "f911b34c6da4117b0e5a4fb4136594641d78380138798358829b91668f3e0e45"
+      "sha256": "be4edd9ba05383b5d755ff3a91cb0886d3aa08b5b46a5c88510abf95a9ff57c1"
     },
     {
       "file": "phone-ru-subjects.png",
@@ -136,7 +136,7 @@
       "status": 200,
       "title": "Предметы — Kanat Bizhan",
       "lang": "ru",
-      "sha256": "d984254df52f5a83f419cd88ba30292f79d8c84d5ac1876ba7afbc33516b3de0"
+      "sha256": "3646d366bb46fe9d620f652bad38007985f30be0d8f54e83130efadb315c825d"
     },
     {
       "file": "phone-en-projects.png",
@@ -145,7 +145,7 @@
       "status": 200,
       "title": "Projects — Kanat Bizhan",
       "lang": "en",
-      "sha256": "32bf72566271a86e9fe4b19f80cf7c2856f33d1ac56e69a44bf000fe6ce19b6d"
+      "sha256": "f29f339125a37cd7d8298227da8fb2c5ad1ba9819e5d256c57c43c3908320545"
     },
     {
       "file": "phone-kk-contact.png",
@@ -154,7 +154,7 @@
       "status": 200,
       "title": "Байланыс — Kanat Bizhan",
       "lang": "kk",
-      "sha256": "472f9b08784105067ef772dfc4b3bfd57cb340dff39700b776c888e4d936500e"
+      "sha256": "60e23453cb6f7a7904c436dabd9d5fe4267ce0457f736893bcfb447d9c37aa23"
     },
     {
       "file": "phone-not-found.png",
@@ -163,7 +163,7 @@
       "status": 404,
       "title": "Бет табылмады / Страница не найдена / Page not found — Kanat Bizhan",
       "lang": "en",
-      "sha256": "001d3097ffee3108cf999d78d1d32758c1dd7431132c0b2926f043cf60fe8bda"
+      "sha256": "139e25f422e67d4647fb1a16401e869cd11fe0df0fe10b3c26bfea9a3a7de10d"
     },
     {
       "file": "phone-kk-menu-open.png",
@@ -172,7 +172,7 @@
       "status": 200,
       "title": "Kanat Bizhan — жеке сайт, KBTU",
       "lang": "kk",
-      "sha256": "8d34d6addaa3d3fea2147615a2bbf3d859ae8831a8c2c32e073508318feba199"
+      "sha256": "5a110c0957a27a9bb96fc1dd654d37b920c5e174f8986edf2b4b433cee47a6af"
     }
   ]
 }

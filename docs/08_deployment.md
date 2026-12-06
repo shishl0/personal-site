@@ -6,14 +6,14 @@
 |---|---|
 | Public address (HTTPS) | https://bizhans.infinityfreeapp.com (Kazakh `/kk/`, Russian `/ru/`, English `/en/`) |
 | Hosting | InfinityFree, free plan; a free subdomain of `infinityfreeapp.com` that the owner created on 6 Dec 2026; nothing was bought |
-| Launch date | 6 December 2026 (the upload was made in the evening, +05 time; the live checks below ran the same evening) |
-| Released version | git tag `v1.0` = commit `78f648c2094aefb83bdb4b6fdd5dfa8e22f382fd` in https://github.com/shishl0/personal-site (public) |
-| What was uploaded | the 37 files of `dist/`, built from that commit with `SITE_URL=https://bizhans.infinityfreeapp.com node scripts/build.mjs --strict`; SHA-256 of the sorted list of file hashes: `3fc9e195bdb4ccffaa1740a7cbeeb077496decc38e5c0b34a3ad55618a55b830` |
-| How it was uploaded | FTP over TLS (`curl --ssl-reqd`) with `scripts/deploy_ftp.sh`; the owner typed the FTP password in the terminal (it is never stored, never on a command line, never in the repository). The script ended with `done: 37 files uploaded to /htdocs` |
+| Launch date | 6 December 2026 (first release v1.0 in the evening, +05 time; the redesigned release v1.1 the same evening; the live checks below ran after the v1.1 upload) |
+| Released version (live now) | git tag **`v1.1`** = commit `d88809c5f0f1b2a026bf937d7bb12e5f13572fdb` in https://github.com/shishl0/personal-site (public): the visual redesign, styling and markup only, no text changed (change C-13). The first release, tag `v1.0` = commit `78f648c2094aefb83bdb4b6fdd5dfa8e22f382fd`, was live earlier the same evening (§9) |
+| What was uploaded | the 37 files of `dist/`, built from that commit with `SITE_URL=https://bizhans.infinityfreeapp.com node scripts/build.mjs --strict`; SHA-256 of the sorted list of file hashes: `24df793795f55d72f7111e94028dab788161c640fc90cf55b1f67769419f8163` (v1.0 had `3fc9e195…`) |
+| How it was uploaded | FTP over TLS (`curl --ssl-reqd`) with `scripts/deploy_ftp.sh`; the owner typed the FTP password in the terminal (it is never stored, never on a command line, never in the repository). The first attempt of the v1.1 upload ended with `curl: (67) Access denied: 530` (the password was typed wrongly); nothing was uploaded then, and the second attempt ended with `done: 37 files uploaded to /htdocs` |
 | Final commit of the repository | the commit tagged `submission`; its id is written in `04_Demo.txt`. A document cannot contain the id of the commit that contains it, so the id is given outside the repository and the tag is the stable name |
-| What changed after the release commit | only documents, test code that checks the public site, tools and evidence (check with `git diff --stat v1.0..submission`: nothing under `content/`, `src/`, `scripts/build*` or `assets/` differs) |
+| What changed after the release commit | only documents, test code that checks the public site, tools and evidence (check with `git diff --stat v1.1..submission`: nothing under `content/`, `src/`, `scripts/build*` or `assets/` differs) |
 
-## 2. The release, step by step (what was actually run)
+## 2. The first release (v1.0), step by step (what was actually run); the v1.1 release is in §9
 
 1. The owner read the three texts and confirmed them: `node scripts/confirm_content.mjs --yes`, typed by the owner on 6 Dec 2026 → `content/owner_confirmation.json` (SHA-256 of `kk.json`, `ru.json`, `en.json`; commit `a0a9034`). The first attempt was typed in the wrong folder and failed with "Cannot find module"; the second, inside the project folder, wrote the file.
 2. Gates before publishing: privacy scan of the tree (91 files, no findings) and of the whole history with the project's detector plus a secrets list (18 commits, 159 file versions; one harmless hit: the word `mailto` in the deleted first-version script); strict build; the full suite on the release build with `SITE_URL` set: **77 tests, 64 passed, 0 failed, 13 skipped** (the 13 are the checks that need the public address).
@@ -23,20 +23,20 @@
 
 ## 3. Checks on the public site
 
-Everything below was run against https://bizhans.infinityfreeapp.com after the upload, in real Google Chrome 158.0.8127.108 driven by puppeteer-core (the host's browser check stops command-line clients, so `curl` cannot be used for page checks). Raw outputs: `evidence/results/deployed-vitest.json`, `evidence/live/`, `evidence/screenshots/`.
+Everything below was run against https://bizhans.infinityfreeapp.com after the **v1.1** upload, in real Google Chrome 158.0.8127.108 driven by puppeteer-core (the host's browser check stops command-line clients, so `curl` cannot be used for page checks). Raw outputs: `evidence/results/deployed-vitest.json`, `evidence/live/`, `evidence/screenshots/`.
 
 | Check | Tool | Result |
 |---|---|---|
-| The thirteen deployed tests (certificate, http→https, 23 URLs with status 200, security headers, no cookie of the site, head/meta tags, links and assets of every page, page weight and request count, language switching on 21 pages, axe-core on 23 pages at two sizes, skip link and focus ring, 404 pages, Kazakh glyphs) | `BASE_URL=… ALLOWED_HOST_COOKIES=__test npx vitest run tests/deployed.test.mjs` | **13 passed, 0 failed.** The first run had 9 passed and 4 failed; all four were wrong assumptions of the tests, corrected in the tests (table in `docs/04_test_plan.md`), not in the site |
+| The thirteen deployed tests (certificate, http→https, 23 URLs with status 200, security headers, no cookie of the site, head/meta tags, links and assets of every page, page weight and request count, language switching on 21 pages, axe-core on 23 pages at two sizes, skip link and focus ring, 404 pages, Kazakh glyphs) | `BASE_URL=… ALLOWED_HOST_COOKIES=__test npx vitest run tests/deployed.test.mjs` | **13 passed, 0 failed** on the v1.1 upload (first run). For v1.0 the first run had 9 passed and 4 failed; all four were wrong assumptions of the tests, corrected in the tests (table in `docs/04_test_plan.md`), not in the site |
 | Is the public site byte-for-byte the tagged build? Real Chrome fetched every file from the public address and hashed it with SHA-256 | `tools/verify_live.mjs` → `evidence/live/verify_live.txt` | **36 of 36 served files identical** to the release build; `.htaccess` is not served to visitors and is not compared (its effect is shown by the headers) |
 | Response headers, redirect, cookies, 404, `/assets/` | `tools/live_headers.mjs` → `evidence/live/headers.txt` | the four security headers present on pages, on the 404 answer and on the stylesheet; HSTS on pages and 404 answers but not on the stylesheet response; 404 status with the styled page; `/assets/` is not listed (403 page of the host); one cookie, `__test`, set by the host (details in `docs/07_security_review.md` §6) |
 | What a first visit costs | `tools/live_requests.mjs` → `evidence/live/requests.txt` | language choice page 10 requests of the site, Kazakh pages 12, Russian 10, English 8; every page also costs 2 requests of the host's browser check; no request to another origin |
-| Can the site be rebuilt from the source alone? | fresh clone of tag `v1.0`, strict build with `SITE_URL` | **same hash** (see §7) |
+| Can the site be rebuilt from the source alone? | fresh clone of tag `v1.1` from GitHub, strict build with `SITE_URL` | **same hash** (see §7) |
 | Screenshots | `tools/screenshots.mjs` → `evidence/screenshots/` | 19 pictures, see §4 |
 
 ## 4. Screenshots
 
-`evidence/screenshots/manifest.json` records, for each picture, the requested address, the final address, the HTTP status, the page title, the `<html lang>` and the SHA-256 of the file. Taken on 6 Dec 2026 at 20:32 (+05).
+`evidence/screenshots/manifest.json` records, for each picture, the requested address, the final address, the HTTP status, the page title, the `<html lang>` and the SHA-256 of the file. Taken on 6 Dec 2026 at 22:31 (+05), after the v1.1 upload.
 
 | Desktop 1280 px | Phone 390 px |
 |---|---|
@@ -51,7 +51,7 @@ Two contact sheets made from these pictures (scaled down, with the file name abo
 
 ![Phone screenshots of the public site: language choice, Kazakh home, Kazakh menu opened, Russian subjects, English projects, 404 page](../evidence/screenshots/sheet-phone.png)
 
-16 page pictures answered 200, the two unknown addresses answered 404 with the site's own page, and the last picture is the opened phone menu. I looked at the Kazakh home page, the opened menu and the 404 page myself: the Kazakh letters (Ә, Қ, Ү, Ғ and others) are drawn by the site's fonts, the menu lists all seven links, the language selector is visible. That the fonts are used on every Kazakh page is asserted by the deployed test T-21, not by looking.
+16 page pictures answered 200, the two unknown addresses answered 404 with the site's own page, and the last picture is the opened phone menu. I looked at both contact sheets myself (desktop: language choice, Kazakh home, English projects, Kazakh education and contact, 404; phone: language choice, Kazakh home, opened menu, Russian subjects, English projects, 404): the dark column and hero, the Kazakh letters (Ә, Қ, Ү, Ғ and others), the seven links of the menu and the language selector are visible. I am not a designer and no designer or other person has judged the look; that the fonts are used on every Kazakh page is asserted by the deployed test T-21, not by looking.
 
 ## 5. Hosting limitations seen
 
@@ -81,14 +81,14 @@ Two contact sheets made from these pictures (scaled down, with the file name abo
 
 ## 7. Recovery test: is the uploaded site the tagged source?
 
-Done on 6 Dec 2026; full record in `evidence/live/recovery.txt`.
+Done on 6 Dec 2026 for tag `v1.1`; full record in `evidence/live/recovery.txt`.
 
-1. A fresh clone of tag `v1.0` (nothing else copied); `git log -1` = `78f648c2094aefb83bdb4b6fdd5dfa8e22f382fd`.
+1. A fresh clone of tag `v1.1` from GitHub (nothing else copied); `git log -1` = `d88809c5f0f1b2a026bf937d7bb12e5f13572fdb`.
 2. `SITE_URL=https://bizhans.infinityfreeapp.com node scripts/build.mjs --strict` built 23 HTML files and the assets: 37 files in `dist/`.
-3. The SHA-256 of the sorted file-hash list is `3fc9e195bdb4ccffaa1740a7cbeeb077496decc38e5c0b34a3ad55618a55b830`, **equal to the hash recorded when the site was uploaded**, and the two file lists are identical.
+3. The SHA-256 of the sorted file-hash list is `24df793795f55d72f7111e94028dab788161c640fc90cf55b1f67769419f8163`, **equal to the hash of the build that was uploaded**, and the two file lists are identical.
 4. `tools/verify_live.mjs` showed that the public site serves exactly these files (36 of 36 compared; `.htaccess` not served to visitors).
 
-So the live site can be rebuilt from the tag alone, and the live site is the tag. If the host account were lost, the same two commands and a new free subdomain with `SITE_URL` set would recreate it.
+So the live site can be rebuilt from the tag alone, and the live site is the tag. If the host account were lost, the same two commands and a new free subdomain with `SITE_URL` set would recreate it. The same test was made for `v1.0` before the redesign (hash `3fc9e195bdb4ccffaa1740a7cbeeb077496decc38e5c0b34a3ad55618a55b830`).
 
 ## 8. Private data and secrets scan before the push
 
@@ -99,3 +99,18 @@ So the live site can be rebuilt from the tag alone, and the live site is the tag
 | commit identities | all commits | one identity, `Kanat Bizhan <…@users.noreply.github.com>` (GitHub's no-reply address) |
 
 Repeated at the end of the launch, after this document and the evidence were added: the tree scan (`dist/`, `content/`, `docs/`, `src/`, README, AGENTS, `package.json`, `evidence/live/`, `evidence/manual_test/`) read **100 files and found nothing**; the history scan after the final commit read **25 commits, 200 distinct file versions** and again found only the same `mailto` word in the first version of `src/app.js`. The screenshots are pictures of the public pages and were not scanned as text; they contain only what the pages show.
+
+Repeated after release v1.1, the live checks and these document changes: the tree scan (same scope) read **100 files and found nothing**; the history scan after the final commit read **27 commits, 226 distinct file versions** and again found only the same `mailto` word in the first version of `src/app.js`.
+
+## 9. Release v1.1 (visual redesign), the same evening
+
+| Item | Fact |
+|---|---|
+| Why | the owner asked for a better design after asking whether the design had been checked; the assistant agreed to change only styling and markup and set itself a rule: if the local suite was not green by 22:50, keep v1.0 |
+| What changed | `src/site.css`, `src/route.svg.html`, the home page markup in `scripts/build/renderer.mjs` (a `hero` wrapper), one test expectation (the 404 page is now dark), the wireframes and the documents named in change C-13. No file under `content/`, no key, no text, no new file or request; the page-weight bound moved from 115.1 KB to 118.9 KB |
+| Gate before the upload | privacy scan of the tree: no findings; strict build; the full suite on the release build: **77 tests, 64 passed, 0 failed, 13 skipped** (the first run of the redesign had one failure, the old light-background expectation of the 404 test; see C-13) |
+| Upload | the owner typed the FTP password again (first attempt: `530`, wrong password; second attempt: `done: 37 files uploaded to /htdocs`) |
+| Live checks | §3: 13 of 13 deployed tests, 36 of 36 files identical, same request counts as v1.0 (8 to 12 of the site, plus 2 of the host), same response headers; recovery test §7 |
+| Not done for v1.1 | manual tests with a person (M-01 was done on v1.0); a real phone, Safari, Firefox, screen reader. The design has not been judged by a designer |
+| Rollback | if v1.1 is unwanted, upload tag `v1.0` with the same script (`git checkout v1.0 && SITE_URL=… scripts/deploy_ftp.sh …`); nothing else depends on the design |
+
